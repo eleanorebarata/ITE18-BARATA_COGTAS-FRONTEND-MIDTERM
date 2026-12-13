@@ -14,7 +14,7 @@ import { getReviewForBooking, createReview, driverReviews, setReviewHidden } fro
 import { createReport, myReports, adminReports, adminUpdateReport } from './reports'
 import { setDriverLocation, stopDriverLocation, getBookingTracking, devMoveDriver } from './tracking'
 import { getProfile, updateProfile } from './profile'
-
+import { getMyGcash, saveMyGcash, paymentInfo, submitPayment, confirmPayment, driverWallet } from './payments'
 type Query = Record<string, string>
 type Ctx = { userId: string | null }
 type Route = [method: string, pattern: RegExp, handler: (m: RegExpMatchArray, body: any, query: Query, ctx: Ctx) => any]
@@ -65,7 +65,18 @@ const routes: Route[] = [
   ['POST', /^\/driver\/location$/, (_m, b, _q, c) => setDriverLocation(uid(c), b)],
   ['DELETE', /^\/driver\/location$/, (_m, _b, _q, c) => stopDriverLocation(uid(c))],
   ['GET', /^\/bookings\/([^/]+)\/location$/, (m, _b, _q, c) => getBookingTracking(uid(c), m[1]!)],
-
+  ['GET', /^\/driver\/gcash$/, (_m, _b, _q, c) => getMyGcash(uid(c))],
+  ['PUT', /^\/driver\/gcash$/, (_m, b, _q, c) => saveMyGcash(uid(c), b)],
+  ['GET', /^\/bookings\/([^/]+)\/payment-info$/, (m, _b, _q, c) => paymentInfo(uid(c), m[1]!)],
+  ['POST', /^\/bookings\/([^/]+)\/pay$/, (m, b, _q, c) => submitPayment(uid(c), m[1]!, b)],
+  ['POST', /^\/driver\/bookings\/([^/]+)\/payment$/, (m, b, _q, c) => confirmPayment(uid(c), m[1]!, b)],
+  ['GET', /^\/driver\/wallet$/, (_m, _b, _q, c) => driverWallet(uid(c))],
+  ['GET', /^\/driver\/gcash$/, (_m, _b, _q, c) => getMyGcash(uid(c))],
+  ['PUT', /^\/driver\/gcash$/, (_m, b, _q, c) => saveMyGcash(uid(c), b)],
+  ['GET', /^\/driver\/wallet$/, (_m, _b, _q, c) => driverWallet(uid(c))],
+  ['GET', /^\/bookings\/([^/]+)\/payment-info$/, (m, _b, _q, c) => paymentInfo(uid(c), m[1]!)],
+  ['POST', /^\/bookings\/([^/]+)\/pay$/, (m, b, _q, c) => submitPayment(uid(c), m[1]!, b)],
+  ['POST', /^\/driver\/bookings\/([^/]+)\/payment$/, (m, b, _q, c) => confirmPayment(uid(c), m[1]!, b)],
   ['GET', /^\/admin\/summary$/, (_m, _b, _q, c) => adminSummary(uid(c))],
   ['GET', /^\/admin\/users$/, (_m, _b, q, c) => adminUsers(uid(c), q)],
   ['PATCH', /^\/admin\/users\/([^/]+)\/status$/, (m, b, _q, c) => setUserStatus(uid(c), m[1]!, b)],

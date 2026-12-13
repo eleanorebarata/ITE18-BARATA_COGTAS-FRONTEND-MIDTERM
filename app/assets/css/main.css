@@ -393,3 +393,738 @@ a.profile-link {
   padding: 4px 14px 4px 4px; border-radius: 999px;
 }
 a.profile-link:hover, a.profile-link.is-active { background: rgba(255, 255, 255, 0.18); }
+
+
+/* =====================================================================
+   GLASS THEME (matches the CSU Mobility reference design)
+   Keep this block at the very bottom of main.css.
+   ===================================================================== */
+:root {
+  --color-text: #151e17;
+  --color-muted: #4f5a52;
+  --color-border: #c7d1c7;
+  --color-primary: #17613d;
+  --color-primary-dark: #10472e;
+  --color-primary-soft: #d8efe2;
+  --color-accent: #e8bd53;
+  --color-danger: #ba1a1a;
+  --color-danger-bg: #ffdad6;
+  --color-success-bg: #d9f5e3;
+  --color-warning-bg: #fff1cc;
+  --bg: #f7faf5;
+  --radius: 16px;
+  --glass: rgba(255, 255, 255, 0.74);
+  --glass-border: rgba(255, 255, 255, 0.88);
+  --glass-shadow: 0 8px 24px rgba(24, 65, 40, 0.07), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+}
+
+html { background: var(--bg); }
+body,
+body:has(.shell.is-app),
+body:has(.shell.is-admin) {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(23, 97, 61, 0.1) 0%, transparent 40%),
+    radial-gradient(circle at 88% 10%, rgba(232, 189, 83, 0.15) 0%, transparent 38%),
+    #f7faf5;
+  background-attachment: fixed;
+}
+h1 { font-weight: 700; }
+@media (min-width: 768px) { h1 { font-size: 1.9rem; } }
+
+/* ---------- Frosted-glass surfaces ---------- */
+.card, .stat, .empty, fieldset, table,
+[style*='border: 1px solid #d1d5db'] {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--glass-shadow);
+}
+.box { background: rgba(236, 239, 233, 0.7); border-radius: 12px; }
+table th { background: rgba(242, 244, 239, 0.9); color: #404942; }
+table th, table td { border-bottom-color: rgba(199, 209, 199, 0.6); }
+
+/* ---------- Controls: pills and soft fields ---------- */
+input, select, textarea { border-radius: 12px; background: rgba(255, 255, 255, 0.85); border-color: #c7d1c7; }
+button:not(.row):not(.icon-btn):not(.toggle), .btn-primary, .btn-outline, .btn-ghost { border-radius: 999px; }
+button, .btn-outline { background: rgba(255, 255, 255, 0.85); border-color: #c7d1c7; }
+.btn-primary, button.btn-primary { background: var(--color-primary); border: 0; color: #fff; box-shadow: 0 4px 12px rgba(23, 97, 61, 0.25); }
+.btn-primary:hover:not(:disabled) { background: var(--color-primary-dark); }
+.btn-ghost { background: transparent; }
+.row, .icon-btn, .pw .toggle { background: transparent; }
+
+.segmented { background: #ecefe9; border-radius: 999px; padding: 4px; }
+.segmented a, .segmented button { border-radius: 999px; }
+.segmented a.is-active, .segmented button.is-active {
+  background: var(--color-primary); color: #fff; box-shadow: 0 2px 8px rgba(23, 97, 61, 0.3);
+}
+
+.tag { background: #d8efe2; color: #0b3821; }
+.tag.st-suspended { background: #fff1cc; color: #4d3500; }
+.tag.st-deactivated { background: #ffdad6; color: #690005; }
+.pill { background: #e8bd53; color: #251a00; }
+
+/* ---------- Bars ---------- */
+.appbar { background: linear-gradient(90deg, #17613d, #10472e); box-shadow: 0 4px 16px rgba(16, 71, 46, 0.2); }
+.adminbar { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom-color: rgba(199, 209, 199, 0.6); }
+.hero { border-radius: 0 0 28px 28px; }
+.content { padding-top: 0; }
+
+/* Floating glass tab bar on phones */
+.tabbar,
+.shell.is-app .tabbar {
+  left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; max-width: none; transform: none;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: 0 8px 28px rgba(24, 65, 40, 0.2);
+  padding-bottom: 0;
+}
+.tabbar a.is-active .tab-ico { background: var(--color-primary); color: #fff; }
+
+/* ---------- Login and register ---------- */
+.auth-panel, .auth-card > main {
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+}
+
+/* ---------- Admin: desktop sidebar (phones keep the menu button) ---------- */
+.side { display: none; }
+@media (min-width: 1024px) {
+  .shell.is-admin { flex-direction: row; }
+  .shell.is-admin .adminbar { display: none; }
+  .shell.is-admin .admin-main { flex: 1; min-width: 0; }
+
+  .side {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+    width: 256px; flex: none; position: sticky; top: 0; height: 100dvh; overflow-y: auto;
+    padding: 24px; background: #17613d; color: #fff;
+  }
+  .side-brand { display: flex; align-items: center; gap: 12px; }
+  .side-logo { width: 40px; height: 40px; border-radius: 12px; background: #e8bd53; color: #251a00; display: grid; place-items: center; flex: none; }
+  .side-brand strong { display: block; font-size: 1.05rem; line-height: 1.2; }
+  .side-brand small { margin: 0; color: #d8efe2; font-size: 0.72rem; }
+  .side nav { display: flex; flex-direction: column; gap: 4px; margin-top: 28px; }
+  .side nav a, .side nav button {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 0; padding: 10px 12px;
+    border: 0; border-radius: 12px; background: transparent; color: rgba(255, 255, 255, 0.84);
+    font-size: 0.88rem; font-weight: 600; text-align: left; text-decoration: none;
+  }
+  .side nav a:hover, .side nav button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  .side nav a.is-active { background: rgba(255, 255, 255, 0.16); color: #fff; }
+  .side-user { display: flex; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+  .side-avatar { width: 36px; height: 36px; border-radius: 50%; background: #e8bd53; color: #251a00; display: grid; place-items: center; font-weight: 700; font-size: 0.8rem; flex: none; }
+  .side-user strong { display: block; font-size: 0.82rem; line-height: 1.2; }
+  .side-user small { margin: 0; color: #d8efe2; font-size: 0.7rem; word-break: break-all; }
+
+  /* Wide pages: lists of cards flow in columns */
+  .shell.is-admin .page {
+    max-width: 1100px; padding: 28px 32px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 16px; align-content: start;
+  }
+  .shell.is-admin .page > * { grid-column: 1 / -1; }
+  .shell.is-admin .page > article.card { grid-column: auto; }
+}
+
+
+/* ---------- Hover motion for tabs and buttons ---------- */
+.topnav a, .segmented a, .segmented button, .tabbar a, .tab-ico,
+.side nav a, .side nav button, .btn-primary, .btn-outline, a.row {
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Top navigation (passenger and driver, desktop) */
+.topnav a:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.18); opacity: 1; }
+
+/* Pill tabs: Passenger / Driver, Locations / Map / Fare rules */
+.segmented a:hover:not(.is-active), .segmented button:hover:not(.is-active) {
+  transform: translateY(-1px); background: rgba(23, 97, 61, 0.1); color: var(--color-primary);
+}
+
+/* Bottom tab bar (phone): the icon pops up */
+.tabbar a:hover .tab-ico { transform: translateY(-3px) scale(1.08); background: var(--color-primary-soft); }
+.tabbar a.is-active:hover .tab-ico { background: var(--color-primary); }
+
+/* Admin sidebar: links slide right */
+.side nav a:hover, .side nav button:hover:not(:disabled) { transform: translateX(4px); }
+
+/* Buttons and list rows */
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(23, 97, 61, 0.3); }
+.btn-outline:hover { transform: translateY(-1px); }
+a.row:hover { background: rgba(23, 97, 61, 0.06); }
+
+/* Touch screens have no hover, so skip the movement there */
+@media (hover: none) {
+  .topnav a:hover, .segmented a:hover, .segmented button:hover, .tabbar a:hover .tab-ico,
+  .side nav a:hover, .btn-primary:hover, .btn-outline:hover { transform: none; }
+}
+
+/* =========================================
+   DRIVER DESKTOP SIDEBAR
+========================================= */
+
+body:has(.shell.is-driver) {
+  background: #f5f8f5;
+}
+
+.shell.is-driver {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  background: #f5f8f5;
+  box-shadow: none;
+}
+
+.driver-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1200;
+  width: 255px;
+  height: 100dvh;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  padding: 27px 20px;
+
+  background: #17613d;
+  color: white;
+}
+
+.driver-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 4px;
+  margin-bottom: 48px;
+  color: white;
+  text-decoration: none;
+}
+
+.driver-brand .brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.driver-brand .brand-text strong {
+  font-size: 15px;
+}
+
+.driver-brand .brand-text small {
+  font-size: 10px;
+  opacity: .75;
+}
+
+.sidebar-label {
+  margin: 0 0 13px 10px;
+  color: rgba(255,255,255,.65);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.driver-side-nav {
+  display: grid;
+  gap: 9px;
+}
+
+.driver-side-nav a {
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 14px;
+
+  border-radius: 12px;
+  color: rgba(255,255,255,.85);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+
+  transition: background .2s ease;
+}
+
+.driver-side-nav a:hover {
+  background: rgba(255,255,255,.12);
+  color: white;
+}
+
+.driver-side-nav a.is-active {
+  background: rgba(255,255,255,.20);
+  color: white;
+}
+
+/* PROFILE AND LOGOUT */
+
+.driver-sidebar-bottom {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,.2);
+}
+
+.driver-sidebar-profile {
+  display: grid;
+  gap: 5px;
+  padding: 0 5px 13px;
+}
+
+.driver-sidebar-profile strong {
+  font-size: 14px;
+  color: white;
+}
+
+.driver-sidebar-profile span {
+  font-size: 11px;
+  color: rgba(255,255,255,.7);
+}
+
+.driver-sidebar-logout {
+  width: 100%;
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 12px;
+
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 30px;
+
+  background: transparent;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.driver-sidebar-logout:hover {
+  background: rgba(255,255,255,.12);
+}
+
+/* DESKTOP CONTENT */
+
+.shell.is-driver > .appbar {
+  display: none !important;
+}
+
+.shell.is-driver > .content {
+  min-height: 100vh;
+  margin-left: 255px;
+  padding: 25px 30px 35px;
+  box-sizing: border-box;
+}
+
+/* =========================================
+   DRIVER WORKSPACE WELCOME CARD
+========================================= */
+
+.driver-request-page {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.driver-welcome-card {
+  padding: 30px 35px;
+  margin-bottom: 30px;
+  border: 1px solid #dcebe0;
+  border-radius: 21px;
+
+  background: linear-gradient(110deg, #e5f2e9, #f7faf6);
+  box-shadow: 0 8px 25px rgba(30,60,40,.04);
+}
+
+.driver-welcome-card h1 {
+  margin: 0;
+  color: #20382a;
+  font-size: clamp(27px, 3vw, 36px);
+  font-weight: 800;
+}
+
+.driver-welcome-description {
+  margin: 12px 0 0;
+  color: #78877d;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   DRIVER RIDES SECTION
+========================================= */
+
+.driver-rides-section {
+  width: 100%;
+}
+
+.driver-rides-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.driver-rides-header h2 {
+  margin: 0;
+  color: #25392d;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.driver-rides-header > div > p:last-child {
+  margin: 8px 0 0;
+  color: #879389;
+  font-size: 13px;
+}
+
+.driver-record-count {
+  flex-shrink: 0;
+  padding: 10px 15px;
+  border-radius: 30px;
+  background: #e6f2e9;
+  color: #17613d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.driver-empty-state {
+  min-height: 165px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  border: 1px solid #e7eee8;
+  border-radius: 19px;
+  background: white;
+  box-shadow: 0 7px 22px rgba(30,60,40,.04);
+  text-align: center;
+}
+
+.driver-empty-line {
+  width: 46px;
+  height: 4px;
+  margin-bottom: 20px;
+  border-radius: 999px;
+  background: #17613d;
+}
+
+.driver-empty-state h3 {
+  margin: 0;
+  color: #293d31;
+  font-size: 16px;
+}
+
+.driver-empty-state p {
+  margin: 10px 0 0;
+  color: #879389;
+  font-size: 13px;
+}
+
+/* =========================================
+   BOOKING CARDS
+========================================= */
+
+.driver-bookings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+
+.booking-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+
+  padding: 25px 25px 29px;
+  border: 1px solid #dce8df;
+  border-radius: 20px;
+
+  background: white;
+
+  transition:
+    box-shadow .25s ease,
+    transform .25s ease,
+    border-color .25s ease;
+}
+
+/* Rounded green bottom accent */
+
+
+.booking-card:hover {
+  transform: translateY(-4px);
+  border-color: #c6ddce;
+  box-shadow: 0 14px 30px rgba(23,97,61,.12);
+}
+
+.booking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.booking-route-section {
+  margin: 22px 0 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf0ed;
+}
+
+.booking-label {
+  display: block;
+  margin-bottom: 10px;
+  color: #89958c;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .8px;
+}
+
+.booking-route-section h3 {
+  margin: 0;
+  color: #25392d;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.booking-details {
+  display: grid;
+  gap: 17px;
+  margin-bottom: 18px;
+}
+
+.booking-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.booking-detail-row span {
+  color: #879389;
+}
+
+.booking-detail-row strong {
+  color: #34483b;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.booking-report-action {
+  margin: 4px 0 10px;
+}
+
+.booking-card .card-actions {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.booking-card .card-actions button {
+  border-radius: 30px;
+}
+
+/* =========================================
+   ALERTS
+========================================= */
+
+.driver-warning,
+.driver-success,
+.driver-error {
+  padding: 14px 17px;
+  margin: 15px 0;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.driver-warning {
+  background: #fff2d4;
+  color: #785b18;
+}
+
+.driver-success {
+  background: #e6f2e9;
+  color: #17613d;
+}
+
+.driver-error {
+  background: #fbe9e7;
+  color: #a44941;
+}
+
+/* =========================================
+   DEVELOPMENT TOOLS
+========================================= */
+
+.testing-tools {
+  margin-top: 24px;
+  padding: 16px;
+  border: 2px dashed #b58900;
+  border-radius: 12px;
+}
+
+/* =========================================
+   MOBILE DRIVER LAYOUT
+========================================= */
+
+@media (max-width: 767px) {
+  .shell.is-driver {
+    width: 100%;
+    max-width: none;
+    min-height: 100dvh;
+  }
+
+  .shell.is-driver .driver-sidebar {
+    display: none;
+  }
+
+  .shell.is-driver > .content {
+    width: 100%;
+    margin-left: 0;
+    padding: 17px 15px 115px;
+  }
+
+  .shell.is-driver > .tabbar {
+    position: fixed;
+    z-index: 1200;
+
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+
+    display: flex;
+    overflow-x: auto;
+
+    padding: 8px;
+    border: 1px solid rgba(255,255,255,.85);
+    border-radius: 19px;
+
+    background: rgba(255,255,255,.84);
+
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+
+    box-shadow: 0 8px 28px rgba(25,60,40,.13);
+  }
+
+  .shell.is-driver > .tabbar a {
+    flex: 1;
+    min-width: 0;
+    min-height: 55px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+
+    border-radius: 12px;
+
+    color: #66776c;
+    font-size: 10px;
+  }
+
+  .shell.is-driver > .tabbar a.is-active {
+    background: #17613d;
+    color: white;
+  }
+
+  .shell.is-driver > .tabbar .tab-ico {
+    background: transparent;
+  }
+
+  .driver-welcome-card {
+    padding: 24px 20px;
+    margin-bottom: 25px;
+    border-radius: 17px;
+  }
+
+  .driver-welcome-card h1 {
+    font-size: 26px;
+  }
+
+  .driver-welcome-description {
+    font-size: 13px;
+  }
+
+  .driver-rides-header {
+    align-items: flex-start;
+  }
+
+  .driver-rides-header h2 {
+    font-size: 20px;
+  }
+
+  .driver-record-count {
+    font-size: 10px;
+    padding: 8px 11px;
+  }
+
+  .driver-bookings-grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .booking-card {
+    padding: 21px 18px 29px;
+    border-radius: 18px;
+  }
+
+  .booking-card::after {
+    left: 12px;
+    right: 12px;
+    bottom: 9px;
+    height: 4px;
+    background: #17613d;
+    border-radius: 999px;
+  }
+
+  .booking-card:hover {
+    transform: none;
+  }
+
+  .booking-route-section h3 {
+    font-size: 16px;
+  }
+
+  .booking-detail-row {
+    font-size: 12px;
+  }
+
+  .booking-card .card-actions button {
+    flex: 1 1 auto;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-card,
+  .driver-side-nav a {
+    transition: none;
+  }
+
+  .booking-card:hover {
+    transform: none;
+  }
+}

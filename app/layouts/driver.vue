@@ -1,11 +1,24 @@
 
 <script setup lang="ts">
-const links = [
+const tabs = [
   {
     to: '/driver/requests',
     label: 'Requests',
-    icon: 'inbox'
+    icon: 'inbox',
+    query: { tab: 'requests' }
   },
+  {
+    to: '/driver/requests',
+    label: 'Schedule',
+    icon: 'calendar',
+    query: { tab: 'schedule' }
+  },
+ {
+  to: '/driver/requests',
+  label: 'History',
+  icon: 'history',
+  query: { tab: 'history' }
+},
   {
     to: '/driver/account',
     label: 'Account',
@@ -16,12 +29,12 @@ const links = [
 </script>
 
 <template>
-  <PortalSidebar
-    :links="links"
-    portal="Driver"
+  <AppShell
+    :tabs="tabs"
     home="/driver/requests"
     login-to="/auth/driver-login"
+    driver
   >
     <slot />
-  </PortalSidebar>
+  </AppShell>
 </template>
