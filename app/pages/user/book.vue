@@ -180,7 +180,7 @@ async function confirm() {
           <input v-model="paymentMethod" type="radio" name="payment" value="cash" /> Cash to the driver
         </label>
         <label style="display: block; padding: 12px; font-weight: 500">
-          <input v-model="paymentMethod" type="radio" name="payment" value="online" /> Online (GCash or Maya)
+          <input v-model="paymentMethod" type="radio" name="payment" value="online" /> Online (GCash)
           <span class="meta" style="display: block; font-weight: 400">After a driver accepts, you will see their GCash number and QR code to pay.</span>
         </label>
       </fieldset>
