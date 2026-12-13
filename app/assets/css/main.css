@@ -974,17 +974,6 @@ body:has(.shell.is-driver) {
    DEVELOPMENT TOOLS
 ========================================= */
 
-.testing-tools {
-  margin-top: 24px;
-  padding: 16px;
-  border: 2px dashed #b58900;
-  border-radius: 12px;
-}
-
-/* =========================================
-   MOBILE DRIVER LAYOUT
-========================================= */
-
 @media (max-width: 767px) {
   .shell.is-driver {
     width: 100%;
@@ -993,39 +982,39 @@ body:has(.shell.is-driver) {
   }
 
   .shell.is-driver .driver-sidebar {
-    display: none;
+    display: none !important;
   }
 
-  .shell.is-driver > .content {
+  .shell.is-driver .content {
     width: 100%;
     margin-left: 0;
     padding: 17px 15px 115px;
   }
 
-  .shell.is-driver > .tabbar {
-    position: fixed;
-    z-index: 1200;
+  .shell.is-driver .tabbar {
+    position: fixed !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
 
     left: 12px;
     right: 12px;
     bottom: max(12px, env(safe-area-inset-bottom));
 
-    display: flex;
-    overflow-x: auto;
+    z-index: 1200;
+    width: auto;
+    max-width: none;
+    transform: none;
 
-    padding: 8px;
-    border: 1px solid rgba(255,255,255,.85);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #dfe8e1;
     border-radius: 19px;
+    padding: 8px;
 
-    background: rgba(255,255,255,.84);
-
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
-
-    box-shadow: 0 8px 28px rgba(25,60,40,.13);
+    box-shadow: 0 8px 28px rgba(25, 60, 40, 0.13);
   }
 
-  .shell.is-driver > .tabbar a {
+  .shell.is-driver .tabbar a {
     flex: 1;
     min-width: 0;
     min-height: 55px;
@@ -1036,21 +1025,20 @@ body:has(.shell.is-driver) {
     justify-content: center;
     gap: 3px;
 
-    border-radius: 12px;
-
     color: #66776c;
     font-size: 10px;
   }
 
-  .shell.is-driver > .tabbar a.is-active {
+  .shell.is-driver .tabbar a.is-active {
     background: #17613d;
     color: white;
+    border-radius: 12px;
   }
 
-  .shell.is-driver > .tabbar .tab-ico {
+  .shell.is-driver .tabbar .tab-ico {
     background: transparent;
   }
-
+}
   .driver-welcome-card {
     padding: 24px 20px;
     margin-bottom: 25px;
@@ -1112,7 +1100,7 @@ body:has(.shell.is-driver) {
   .booking-card .card-actions button {
     flex: 1 1 auto;
   }
-}
+
 
 /* =========================================
    REDUCED MOTION
@@ -1126,5 +1114,79 @@ body:has(.shell.is-driver) {
 
   .booking-card:hover {
     transform: none;
+  }
+}
+
+/* =========================================
+   FIX: DRIVER MOBILE BOTTOM NAVIGATION
+========================================= */
+
+@media screen and (max-width: 767px) {
+
+  .shell.is-driver {
+    display: block !important;
+    min-height: 100dvh;
+  }
+
+  /* Hide desktop sidebar on mobile */
+  .shell.is-driver .driver-sidebar {
+    display: none !important;
+  }
+
+  /* Show bottom navigation */
+  .shell.is-driver .tabbar {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+
+    width: auto !important;
+    max-width: none !important;
+    transform: none !important;
+
+    z-index: 9999 !important;
+
+    background: rgba(255, 255, 255, 0.94) !important;
+    border: 1px solid #dfe8e1;
+    border-radius: 20px;
+    padding: 8px;
+
+    box-shadow: 0 8px 28px rgba(25, 60, 40, 0.13);
+  }
+
+  .shell.is-driver .tabbar a {
+    display: flex !important;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+
+    min-width: 0;
+    min-height: 55px;
+
+    color: #66776c;
+    font-size: 10px;
+    text-decoration: none;
+  }
+
+  .shell.is-driver .tabbar a.is-active {
+    background: #17613d;
+    color: white;
+    border-radius: 12px;
+  }
+
+  .shell.is-driver .tabbar .tab-ico {
+    background: transparent !important;
+  }
+
+  /* Give page content room above navigation */
+  .shell.is-driver .content {
+    margin-left: 0 !important;
+    padding: 17px 15px 115px !important;
   }
 }
