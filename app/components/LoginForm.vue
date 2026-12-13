@@ -10,14 +10,13 @@ const authService = useAuthService()
 
 const tabs = [
   { to: '/auth/user-login', label: 'Passenger' },
-  { to: '/auth/driver-login', label: 'Driver' },
-  { to: '/auth/admin-login', label: 'Administrator' }
+  { to: '/auth/driver-login', label: 'Driver' }
 ]
 
 const copy = {
-  passenger: { sub: 'For students, commuters, and campus visitors.', label: 'Email', ph: 'Enter your email', create: '/auth/user-register' },
+  passenger: { sub: 'Passengers and administrators log in here.', label: 'Email', ph: 'Enter your email', create: '/auth/user-register' },
   driver: { sub: 'For approved CSU Mobility drivers.', label: 'Email', ph: 'Enter your email', create: '/auth/driver-register' },
-  admin: { sub: 'For authorized CSU Mobility administrators.', label: 'CSU administrator email', ph: 'Enter your @carsu.edu.ph email', create: '' }
+  admin: { sub: 'Passengers and administrators log in here.', label: 'Email', ph: 'Enter your email', create: '' }
 } as const
 
 const form = reactive({ email: '', password: '' })
@@ -26,20 +25,17 @@ const banner = ref('')
 const loading = ref(false)
 const showPw = ref(false)
 
-const schema = computed(() =>
-  z.object({
-    email: z.string().trim().min(1, 'Email is required').email('Enter a valid email')
-      .refine(v => props.role !== 'admin' || v.toLowerCase().endsWith('@carsu.edu.ph'), 'Admin email must end with @carsu.edu.ph'),
-    password: z.string().min(8, 'Password must be at least 8 characters')
-  })
-)
+const schema = z.object({
+  email: z.string().trim().min(1, 'Email is required').email('Enter a valid email'),
+  password: z.string().min(8, 'Password must be at least 8 characters')
+})
 
 async function submit() {
   banner.value = ''
   errors.email = undefined
   errors.password = undefined
 
-  const result = schema.value.safeParse(form)
+  const result = schema.safeParse(form)
   if (!result.success) {
     for (const issue of result.error.issues) {
       const key = issue.path[0] as 'email' | 'password'
@@ -50,7 +46,9 @@ async function submit() {
 
   loading.value = true
   try {
-    const res = await authService.login(props.role, { email: form.email.trim(), password: form.password })
+    // Administrators use the passenger form too. The account decides where you land.
+    const loginAs: Role = props.role === 'admin' ? 'passenger' : props.role
+    const res = await authService.login(loginAs, { email: form.email.trim(), password: form.password })
     auth.setSession(res)
     await navigateTo(res.status === 'suspended' ? '/account/suspended' : homeFor(res.role))
   } catch (e) {

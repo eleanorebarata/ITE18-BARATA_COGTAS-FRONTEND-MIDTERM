@@ -18,7 +18,12 @@ const paths: Record<string, string[]> = {
   chevron: ['M9 18l6-6-6-6'],
   check: ['M20 6L9 17l-5-5'],
   menu: ['M4 6h16M4 12h16M4 18h16'],
-  close: ['M18 6L6 18M6 6l12 12']
+  close: ['M18 6L6 18M6 6l12 12'],
+  history: [
+  'M3 12a9 9 0 1 0 2.6-6.4L3 8',
+  'M3 3v5h5',
+  'M12 7v5l4 2'
+],
 }
 </script>
 
