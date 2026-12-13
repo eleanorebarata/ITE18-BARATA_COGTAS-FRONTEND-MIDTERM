@@ -15,6 +15,7 @@ const banner = ref('')
 const saving = ref(false)
 const errors = reactive({ pickupAt: '', passengers: '' })
 const minDate = ref('')
+const paymentMethod = ref<'cash' | 'online'>('cash')
 
 onMounted(() => {
   const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
@@ -77,7 +78,8 @@ async function confirm() {
       destinationId: draft.destinationId!,
       transport: draft.transport,
       pickupAt: new Date(draft.pickupAt).toISOString(),
-      passengers: draft.passengers
+      passengers: draft.passengers,
+      paymentMethod: paymentMethod.value
     })
     draft.reset()
     await navigateTo('/user/bookings')
@@ -172,6 +174,16 @@ async function confirm() {
         <span class="v">{{ new Date(draft.pickupAt).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }) }}</span>
       </div>
       <div class="box"><span class="k">Passengers</span><span class="v">{{ draft.passengers }}</span></div>
+            <fieldset style="margin-top: 12px">
+        <legend>How will you pay?</legend>
+        <label style="display: block; padding: 12px; margin-bottom: 8px; font-weight: 500">
+          <input v-model="paymentMethod" type="radio" name="payment" value="cash" /> Cash to the driver
+        </label>
+        <label style="display: block; padding: 12px; font-weight: 500">
+          <input v-model="paymentMethod" type="radio" name="payment" value="online" /> Online (GCash or Maya)
+          <span class="meta" style="display: block; font-weight: 400">After a driver accepts, you will see their GCash number and QR code to pay.</span>
+        </label>
+      </fieldset>
       <p class="meta" style="margin-top: 12px">Cancelling an accepted booking is only allowed within 30 minutes after the driver accepts it.</p>
 
       <div class="card-actions">

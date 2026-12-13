@@ -1,4 +1,4 @@
-import type { LatLng, TrackingInfo } from '~/types/api'
+import type { LatLng, TrackingInfo, PassengerLocationInfo } from '~/types/api'
 
 export interface PassengerTrackingInfo {
   active: boolean
@@ -9,6 +9,7 @@ export interface PassengerTrackingInfo {
 
 export function useTrackingService() {
   const api = useApi()
+
   return {
     // Driver shares with the passenger
     send: (p: { lat: number; lng: number }) => api<{ ok: boolean }>('/driver/location', { method: 'POST', body: p }),
@@ -22,6 +23,9 @@ export function useTrackingService() {
       api<{ ok: boolean }>(`/bookings/${bookingId}/passenger-location`, { method: 'DELETE' }),
     forDriver: (bookingId: string) =>
       api<PassengerTrackingInfo>(`/driver/bookings/${bookingId}/passenger-location`),
+    // Used by DriverPassengerMap.vue (added on main)
+    passengerForBooking: (bookingId: string) =>
+      api<PassengerLocationInfo>(`/bookings/${bookingId}/passenger-location`),
 
     // mock-only testing helpers
     devMove: (bookingId: string) => api<{ ok: boolean }>(`/dev/bookings/${bookingId}/move-driver`, { method: 'POST' }),

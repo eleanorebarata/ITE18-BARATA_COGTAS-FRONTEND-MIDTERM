@@ -149,6 +149,7 @@ const when = (iso: string) => new Date(iso).toLocaleString('en-PH', { dateStyle:
         <p v-else>This booking can no longer be cancelled.</p>
       </section>
       
+      <PaymentPanel :booking="booking" @paid="load" />
       <DriverTracker :booking="booking" />
       <PassengerLocationShare :booking="booking" />
       <BookingExtras :booking="booking" />
