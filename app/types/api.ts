@@ -18,6 +18,12 @@ export interface Booking {
   fareMax?: number
   declineMessage?: string
   passengerName?: string
+  paymentMethod?: 'cash' | 'online'
+  paymentStatus?: 'Unpaid' | 'Pending confirmation' | 'Paid' | 'Refund due'
+  paymentNote?: string
+  paidAmount?: number
+  paidVia?: string
+  paidRef?: string
 }
 
 export interface CancelPayload {
@@ -44,6 +50,9 @@ export interface Place {
   name: string
   lat: number
   lng: number
+  active?: boolean
+  description?: string
+  address?: string
 }
 
 export interface FareOption {
@@ -59,6 +68,7 @@ export interface CreateBookingPayload {
   transport: string
   pickupAt: string
   passengers: number
+  paymentMethod?: 'cash' | 'online'
 }
 export interface Standing {
   strikeCount: number
@@ -187,4 +197,44 @@ export interface TrackingInfo {
   pickup: (LatLng & { name: string }) | null
   driver: (LatLng & { updatedAt: string }) | null
   serverNow: string
+}
+
+export interface PassengerLocationInfo {
+  sharing: boolean
+  passenger: (LatLng & {
+    updatedAt: string
+  }) | null
+  serverNow: string
+}
+
+
+
+export interface FareRule {
+  transport: 'Tricycle' | 'Bao-bao'
+  baseFare: number   // minimum fare in pesos
+  perKm: number      // pesos added per kilometre
+  range: number      // fareMax = fareMin + range
+}
+
+export interface WalletTransaction {
+  id: string
+  bookingId: string
+  type: 'payment' | 'refund'
+  amount: number
+  via: string
+  ref?: string
+  passenger: string
+  route: string
+  at: string
+}
+
+export interface DriverWallet {
+  balance: number
+  transactions: WalletTransaction[]
+}
+
+export interface GcashAccount {
+  accountName: string
+  number: string
+  qr: string | null
 }

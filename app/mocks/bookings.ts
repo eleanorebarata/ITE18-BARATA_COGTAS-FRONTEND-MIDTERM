@@ -1,9 +1,9 @@
-import { fail } from './errors'
-import { places, fareOptions } from './places'
+﻿import { fail } from './errors'
+import { activePlaces, fareOptions } from './places'
 import { cancelReasons, CANCEL_WINDOW_MINUTES, MAX_STRIKES } from '~/utils/cancelPolicy'
 import { driverProfile, allUsers } from './drivers'
 import { excuseReasons } from '~/utils/adminPolicy'
-
+import { refundIfPaid } from './wallet'
 const KEY = 'csu_mock_bookings'
 const STANDING_KEY = 'csu_mock_standing'
 
@@ -35,8 +35,8 @@ export function listBookings(userId: string | null = null) {
 
 export function createBooking(body: any, userId: string | null = null) {
   const fields: Record<string, string> = {}
-  const pickup = places.find(p => p.id === body?.pickupId)
-  const dest = places.find(p => p.id === body?.destinationId)
+    const pickup = activePlaces().find(p => p.id === body?.pickupId)
+  const dest = activePlaces().find(p => p.id === body?.destinationId)
   if (!pickup) fields.pickupId = 'Choose a pickup point'
   if (!dest) fields.destinationId = 'Choose a destination'
   if (pickup && dest && pickup.id === dest.id) fields.destinationId = 'Destination must be different from pickup'
@@ -66,6 +66,8 @@ export function createBooking(body: any, userId: string | null = null) {
     fareMin: fare.fareMin,
     fareMax: fare.fareMax,
     passengerId: userId,
+    paymentMethod: body?.paymentMethod === 'online' ? 'online' : 'cash',
+    paymentStatus: 'Unpaid',
     passengerName: allUsers().find(u => u.id === userId)?.name.split(' ')[0] ?? 'Passenger'
   }
   save([booking, ...load()])
@@ -118,6 +120,7 @@ export function cancelBooking(id: string, body: any) {
     b.cancelNote = String(body?.note ?? '').trim()
     b.cancelledAfterAccept = wasAccepted
     b.strikeCounted = wasAccepted && reason.mayCount
+    refundIfPaid(b)
     save(list)
 
   const standing = getStanding()
@@ -253,4 +256,14 @@ export function adminExcuse(id: string, body: any) {
   }
   write(STANDING_KEY, standing)
   return { id, strikeCounted: false, strikeRemoved: true }
+}
+
+// Used by payments
+export function patchBooking(id: string, patch: Record<string, unknown>) {
+  const list = load()
+  const b = list.find(x => x.id === id)
+  if (!b) throw fail(404, 'NOT_FOUND', 'Booking not found.')
+  Object.assign(b, patch)
+  save(list)
+  return { ...b, serverNow: new Date().toISOString() }
 }
