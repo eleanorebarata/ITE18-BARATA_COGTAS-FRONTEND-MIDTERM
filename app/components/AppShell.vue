@@ -43,11 +43,15 @@ const isActive = (t: Tab) => {
 }
 
 const accountTab = computed(() =>
-  props.tabs.find(t => t.label === 'Account')
+  props.tabs.find(t => ['Account', 'Profile'].includes(t.label))
+)
+
+const notificationsTab = computed(() =>
+  props.tabs.find(t => t.label === 'Notifications')
 )
 
 const topTabs = computed(() =>
-  props.tabs.filter(t => t.label !== 'Account')
+  props.tabs.filter(t => !['Account', 'Profile'].includes(t.label))
 )
 
 const profileTo = computed(() =>
@@ -56,6 +60,21 @@ const profileTo = computed(() =>
 
 const profileActive = computed(() =>
   accountTab.value ? isActive(accountTab.value) : false
+)
+
+function tabTo(t: Tab) {
+  if (!t.query) return t.to
+
+  return {
+    path: t.to,
+    query: t.query
+  }
+}
+
+const notificationsTo = computed(() =>
+  notificationsTab.value
+    ? tabTo(notificationsTab.value)
+    : '/user/notifications'
 )
 
 async function loadAvatar() {
@@ -76,15 +95,6 @@ watch(() => auth.user?.id, loadAvatar)
 async function logout() {
   auth.logout()
   await navigateTo(props.loginTo)
-}
-
-function tabTo(t: Tab) {
-  if (!t.query) return t.to
-
-  return {
-    path: t.to,
-    query: t.query
-  }
 }
 </script>
 
@@ -112,7 +122,6 @@ function tabTo(t: Tab) {
       <p class="sidebar-label">WORKSPACE</p>
 
       <nav class="driver-side-nav" aria-label="Driver navigation">
-
         <NuxtLink
           v-for="t in tabs"
           :key="t.label"
@@ -123,7 +132,6 @@ function tabTo(t: Tab) {
           <AppIcon :name="t.icon" :size="20" />
           <span>{{ t.label }}</span>
         </NuxtLink>
-
       </nav>
 
       <!-- DRIVER PROFILE AND LOGOUT -->
@@ -146,9 +154,10 @@ function tabTo(t: Tab) {
       </div>
     </aside>
 
-    <!-- ORIGINAL HEADER FOR OTHER ROLES -->
+    <!-- PASSENGER HEADER -->
     <header v-if="!driver" class="appbar">
 
+      <!-- BRAND -->
       <NuxtLink :to="home" class="brand">
         <BrandMark />
 
@@ -158,6 +167,7 @@ function tabTo(t: Tab) {
         </span>
       </NuxtLink>
 
+      <!-- DESKTOP NAVIGATION -->
       <nav class="topnav" aria-label="Main">
         <NuxtLink
           v-for="t in topTabs"
@@ -169,6 +179,7 @@ function tabTo(t: Tab) {
         </NuxtLink>
       </nav>
 
+      <!-- DESKTOP PROFILE -->
       <div class="appbar-right" :class="{ 'mobile-hide': minimal }">
 
         <NuxtLink
@@ -201,6 +212,38 @@ function tabTo(t: Tab) {
         </button>
 
       </div>
+
+      <!-- MOBILE HEADER ACTIONS -->
+      <div v-if="minimal" class="mobile-header-actions">
+
+        <!-- WHITE OUTLINE NOTIFICATION BELL -->
+        <NuxtLink
+          :to="notificationsTo"
+          class="header-icon-button"
+          aria-label="Notifications"
+        >
+          <AppIcon name="bell" :size="26" />
+        </NuxtLink>
+
+        <!-- PROFILE AVATAR -->
+        <NuxtLink
+          :to="profileTo"
+          class="header-profile-avatar"
+          aria-label="My profile"
+        >
+          <img
+            v-if="avatar"
+            :src="avatar"
+            alt="Profile picture"
+          />
+
+          <span v-else>
+            {{ initial }}
+          </span>
+        </NuxtLink>
+
+      </div>
+
     </header>
 
     <!-- PAGE CONTENT -->
@@ -208,24 +251,277 @@ function tabTo(t: Tab) {
       <slot />
     </div>
 
-    <!-- MOBILE BOTTOM NAVIGATION -->
-    <nav class="tabbar" aria-label="Main">
+    <!-- PASSENGER MOBILE BOTTOM NAVIGATION -->
+    <nav
+      v-if="!driver"
+      class="tabbar passenger-tabbar"
+      aria-label="Passenger navigation"
+    >
 
       <NuxtLink
         v-for="t in tabs"
         :key="t.label"
         :to="tabTo(t)"
-        :class="{ 'is-active': isActive(t) }"
+        :class="{
+          'is-active': isActive(t),
+          'tab-book': t.label === 'Book'
+        }"
         :aria-current="isActive(t) ? 'page' : undefined"
+        :aria-label="t.label"
       >
-        <span class="tab-ico">
-          <AppIcon :name="t.icon" :size="20" />
-        </span>
 
-        <span>{{ t.label }}</span>
+        <!-- FLOATING BOOK BUTTON -->
+        <template v-if="t.label === 'Book'">
+          <span class="book-floating-icon">
+            <span class="book-plus"></span>
+          </span>
+
+          <span class="tab-label">Book</span>
+        </template>
+
+        <!-- OTHER NAVIGATION ICONS -->
+        <template v-else>
+          <span class="tab-ico">
+            <AppIcon
+              :name="t.label === 'Activity' ? 'history' : t.icon"
+              :size="22"
+            />
+          </span>
+
+          <span class="tab-label">{{ t.label }}</span>
+        </template>
+
       </NuxtLink>
 
     </nav>
 
   </div>
 </template>
+
+<style scoped>
+/* MOBILE HEADER */
+.mobile-header-actions {
+  display: none;
+}
+
+@media (max-width: 768px) {
+
+  .mobile-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  /* NOTIFICATION BELL */
+  .header-icon-button {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #ffffff !important;
+    text-decoration: none;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .header-icon-button :deep(svg) {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    opacity: 1 !important;
+    stroke-width: 2.2px !important;
+    fill: none !important;
+  }
+
+  .header-icon-button:active {
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  /* PROFILE AVATAR */
+  .header-profile-avatar {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+    border-radius: 50%;
+
+    background: #17613d;
+    border: 2px solid #ffffff;
+
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .header-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .appbar .brand {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* PASSENGER BOTTOM NAVIGATION */
+  .passenger-tabbar {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+
+    height: 76px !important;
+    padding: 7px 8px 8px !important;
+
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end;
+
+    background: #ffffff !important;
+    border: 1px solid rgba(23, 97, 61, 0.08);
+    border-radius: 28px !important;
+
+    box-shadow: 0 8px 30px rgba(20, 55, 38, 0.12) !important;
+
+    z-index: 1000;
+    overflow: visible !important;
+  }
+
+  .passenger-tabbar > a {
+    position: relative;
+    min-width: 0;
+    height: 100%;
+
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 3px;
+    padding: 0 2px 2px;
+
+    color: #68736d;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: visible;
+  }
+
+  /* NORMAL ICONS */
+  .passenger-tabbar .tab-ico {
+    width: 38px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 22px;
+    color: #68736d;
+
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  /* ACTIVE NAVIGATION */
+  .passenger-tabbar > a.is-active:not(.tab-book) .tab-ico {
+    background: #17613d;
+    color: #ffffff;
+  }
+
+  .passenger-tabbar > a.is-active:not(.tab-book) {
+    color: #17613d;
+    font-weight: 700;
+  }
+
+  .passenger-tabbar .tab-label {
+    line-height: 16px;
+  }
+
+  /* CENTER BOOK BUTTON */
+  .passenger-tabbar > a.tab-book {
+    position: relative;
+    justify-content: flex-end;
+    gap: 3px;
+    overflow: visible;
+    color: #68736d;
+  }
+
+  .book-floating-icon {
+    position: absolute;
+    left: 50%;
+    top: -26px;
+    transform: translateX(-50%);
+
+    width: 68px;
+    height: 68px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #17613d;
+    border: 5px solid #ffffff;
+    border-radius: 50%;
+
+    box-shadow:
+      0 5px 14px rgba(23, 97, 61, 0.25),
+      0 2px 5px rgba(0, 0, 0, 0.08);
+
+    transition: transform 0.2s ease;
+  }
+
+  /* WHITE PLUS SIGN */
+  .book-plus {
+    position: relative;
+    display: block;
+    width: 25px;
+    height: 25px;
+  }
+
+  .book-plus::before,
+  .book-plus::after {
+    content: "";
+    position: absolute;
+    display: block;
+    background: #ffffff;
+    border-radius: 2px;
+  }
+
+  .book-plus::before {
+    width: 25px;
+    height: 3px;
+    top: 11px;
+    left: 0;
+  }
+
+  .book-plus::after {
+    width: 3px;
+    height: 25px;
+    top: 0;
+    left: 11px;
+  }
+
+  .passenger-tabbar > a.tab-book:active .book-floating-icon {
+    transform: translateX(-50%) scale(0.94);
+  }
+
+  /* PAGE CONTENT CLEARANCE */
+  .is-app .content {
+    padding-bottom: 110px;
+  }
+}
+</style>
