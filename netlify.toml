@@ -1,0 +1,14 @@
+[build]
+  command = "npm run generate"
+  publish = ".output/public"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NITRO_PRESET = "static"
+  NUXT_PUBLIC_SHOW_DEV_TOOLS = "false"
+
+# Lets a page refresh or a pasted link like /user/bookings/b-123 open the app
+[[redirects]]
+  from = "/*"
+  to = "/200.html"
+  status = 200
