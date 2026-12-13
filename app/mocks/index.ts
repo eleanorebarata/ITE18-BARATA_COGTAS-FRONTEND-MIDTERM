@@ -12,7 +12,10 @@ import {
 } from './admin'
 import { getReviewForBooking, createReview, driverReviews, setReviewHidden } from './reviews'
 import { createReport, myReports, adminReports, adminUpdateReport } from './reports'
-import { setDriverLocation, stopDriverLocation, getBookingTracking, devMoveDriver } from './tracking'
+import {
+  setDriverLocation, stopDriverLocation, getBookingTracking, devMoveDriver,
+  setPassengerLocation, stopPassengerLocation, getPassengerTracking, devPassengerNearby
+} from './tracking'
 import { getProfile, updateProfile } from './profile'
 
 type Query = Record<string, string>
@@ -66,6 +69,11 @@ const routes: Route[] = [
   ['DELETE', /^\/driver\/location$/, (_m, _b, _q, c) => stopDriverLocation(uid(c))],
   ['GET', /^\/bookings\/([^/]+)\/location$/, (m, _b, _q, c) => getBookingTracking(uid(c), m[1]!)],
 
+  // Passenger shares their position with the driver of an accepted ride
+  ['POST', /^\/bookings\/([^/]+)\/passenger-location$/, (m, b, _q, c) => setPassengerLocation(uid(c), m[1]!, b)],
+  ['DELETE', /^\/bookings\/([^/]+)\/passenger-location$/, (m, _b, _q, c) => stopPassengerLocation(uid(c), m[1]!)],
+  ['GET', /^\/driver\/bookings\/([^/]+)\/passenger-location$/, (m, _b, _q, c) => getPassengerTracking(uid(c), m[1]!)],
+
   ['GET', /^\/admin\/summary$/, (_m, _b, _q, c) => adminSummary(uid(c))],
   ['GET', /^\/admin\/users$/, (_m, _b, q, c) => adminUsers(uid(c), q)],
   ['PATCH', /^\/admin\/users\/([^/]+)\/status$/, (m, b, _q, c) => setUserStatus(uid(c), m[1]!, b)],
@@ -85,7 +93,8 @@ const routes: Route[] = [
   ['POST', /^\/dev\/bookings\/([^/]+)\/accept$/, (m, b) => devAccept(m[1]!, b)],
   ['POST', /^\/dev\/reset-standing$/, () => devResetStanding()],
   ['POST', /^\/dev\/driver\/verify$/, (_m, _b, _q, c) => devVerifyPlate(uid(c))],
-  ['POST', /^\/dev\/bookings\/([^/]+)\/move-driver$/, (m) => devMoveDriver(m[1]!)]
+  ['POST', /^\/dev\/bookings\/([^/]+)\/move-driver$/, (m) => devMoveDriver(m[1]!)],
+  ['POST', /^\/dev\/bookings\/([^/]+)\/passenger-nearby$/, (m, _b, _q, c) => devPassengerNearby(uid(c), m[1]!)]
 ]
 
 export async function mockFetch<T = any>(
