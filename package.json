@@ -1,5 +1,5 @@
 {
-  "name": "csu-mobility1",
+  "name": "csu-mobility",
   "type": "module",
   "private": true,
   "scripts": {
@@ -8,7 +8,8 @@
     "generate": "nuxt generate",
    "test": "vitest run",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "test": "vitest run"
   },
   "dependencies": {
     "@pinia/nuxt": "^1.0.3",
