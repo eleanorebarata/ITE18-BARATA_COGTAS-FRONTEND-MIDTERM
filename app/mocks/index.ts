@@ -12,7 +12,10 @@ import {
 } from './admin'
 import { getReviewForBooking, createReview, driverReviews, setReviewHidden } from './reviews'
 import { createReport, myReports, adminReports, adminUpdateReport } from './reports'
-import { setDriverLocation, stopDriverLocation, getBookingTracking, devMoveDriver } from './tracking'
+import {
+  setDriverLocation, stopDriverLocation, getBookingTracking, devMoveDriver,
+  setPassengerLocation, stopPassengerLocation, getPassengerTracking, devPassengerNearby
+} from './tracking'
 import { getProfile, updateProfile } from './profile'
 import { getMyGcash, saveMyGcash, paymentInfo, submitPayment, confirmPayment, driverWallet } from './payments'
 type Query = Record<string, string>
@@ -65,12 +68,12 @@ const routes: Route[] = [
   ['POST', /^\/driver\/location$/, (_m, b, _q, c) => setDriverLocation(uid(c), b)],
   ['DELETE', /^\/driver\/location$/, (_m, _b, _q, c) => stopDriverLocation(uid(c))],
   ['GET', /^\/bookings\/([^/]+)\/location$/, (m, _b, _q, c) => getBookingTracking(uid(c), m[1]!)],
-  ['GET', /^\/driver\/gcash$/, (_m, _b, _q, c) => getMyGcash(uid(c))],
-  ['PUT', /^\/driver\/gcash$/, (_m, b, _q, c) => saveMyGcash(uid(c), b)],
-  ['GET', /^\/bookings\/([^/]+)\/payment-info$/, (m, _b, _q, c) => paymentInfo(uid(c), m[1]!)],
-  ['POST', /^\/bookings\/([^/]+)\/pay$/, (m, b, _q, c) => submitPayment(uid(c), m[1]!, b)],
-  ['POST', /^\/driver\/bookings\/([^/]+)\/payment$/, (m, b, _q, c) => confirmPayment(uid(c), m[1]!, b)],
-  ['GET', /^\/driver\/wallet$/, (_m, _b, _q, c) => driverWallet(uid(c))],
+  // Passenger shares their position with the driver of an accepted ride
+  ['POST', /^\/bookings\/([^/]+)\/passenger-location$/, (m, b, _q, c) => setPassengerLocation(uid(c), m[1]!, b)],
+  ['DELETE', /^\/bookings\/([^/]+)\/passenger-location$/, (m, _b, _q, c) => stopPassengerLocation(uid(c), m[1]!)],
+  ['GET', /^\/driver\/bookings\/([^/]+)\/passenger-location$/, (m, _b, _q, c) => getPassengerTracking(uid(c), m[1]!)],
+
+  // Payments and GCash (from main)
   ['GET', /^\/driver\/gcash$/, (_m, _b, _q, c) => getMyGcash(uid(c))],
   ['PUT', /^\/driver\/gcash$/, (_m, b, _q, c) => saveMyGcash(uid(c), b)],
   ['GET', /^\/driver\/wallet$/, (_m, _b, _q, c) => driverWallet(uid(c))],
@@ -96,7 +99,8 @@ const routes: Route[] = [
   ['POST', /^\/dev\/bookings\/([^/]+)\/accept$/, (m, b) => devAccept(m[1]!, b)],
   ['POST', /^\/dev\/reset-standing$/, () => devResetStanding()],
   ['POST', /^\/dev\/driver\/verify$/, (_m, _b, _q, c) => devVerifyPlate(uid(c))],
-  ['POST', /^\/dev\/bookings\/([^/]+)\/move-driver$/, (m) => devMoveDriver(m[1]!)]
+  ['POST', /^\/dev\/bookings\/([^/]+)\/move-driver$/, (m) => devMoveDriver(m[1]!)],
+  ['POST', /^\/dev\/bookings\/([^/]+)\/passenger-nearby$/, (m, _b, _q, c) => devPassengerNearby(uid(c), m[1]!)]
 ]
 
 export async function mockFetch<T = any>(

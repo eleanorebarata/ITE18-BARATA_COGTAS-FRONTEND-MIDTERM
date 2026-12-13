@@ -2,15 +2,18 @@
 import 'leaflet/dist/leaflet.css'
 import type { LatLng } from '~/types/api'
 
-const props = defineProps<{ pickup: LatLng; driver: LatLng | null }>()
+const props = withDefaults(
+  defineProps<{ pickup: LatLng; driver: LatLng | null; label?: string }>(),
+  { label: 'Driver' }
+)
 
 const el = ref<HTMLElement>()
 const unlocked = ref(false)
 let map: any
 let L: any
-let driverMarker: any
+let otherMarker: any
 let fitted = false
-let hadDriver = false
+let hadOther = false
 let gone = false
 
 function sync() {
@@ -18,27 +21,27 @@ function sync() {
 
   if (props.driver) {
     const at = [props.driver.lat, props.driver.lng]
-    if (!driverMarker) {
-      driverMarker = L.circleMarker(at, { radius: 11, weight: 3, color: '#8a1c1c', fillColor: '#8a1c1c', fillOpacity: 0.8 })
+    if (!otherMarker) {
+      otherMarker = L.circleMarker(at, { radius: 11, weight: 3, color: '#8a1c1c', fillColor: '#8a1c1c', fillOpacity: 0.8 })
         .addTo(map)
-        .bindTooltip('Driver')
+        .bindTooltip(props.label)
     } else {
-      driverMarker.setLatLng(at)
+      otherMarker.setLatLng(at)
     }
-  } else if (driverMarker) {
-    driverMarker.remove()
-    driverMarker = null
+  } else if (otherMarker) {
+    otherMarker.remove()
+    otherMarker = null
   }
 
-  // Fit the view the first time and when the driver appears. After that the passenger can pan freely.
+  // Fit the view the first time and when the other person appears. After that the map can be moved freely.
   const has = !!props.driver
-  if (!fitted || has !== hadDriver) {
+  if (!fitted || has !== hadOther) {
     const points: number[][] = [[props.pickup.lat, props.pickup.lng]]
     if (props.driver) points.push([props.driver.lat, props.driver.lng])
     if (points.length === 1) map.setView(points[0], 16)
     else map.fitBounds(points, { padding: [40, 40] })
     fitted = true
-    hadDriver = has
+    hadOther = has
   }
 }
 
@@ -85,7 +88,8 @@ onBeforeUnmount(() => {
 
 <template>
   <div style="position: relative">
-    <div ref="el" style="height: 300px; border-radius: 12px" role="application" aria-label="Map showing your pickup point and your driver" />
+    <div ref="el" style="height: 300px; border-radius: 12px" role="application"
+         :aria-label="`Map showing the pickup point and the ${label.toLowerCase()}`" />
     <button type="button" :aria-pressed="unlocked"
             style="position: absolute; top: 10px; right: 10px; z-index: 2; min-height: 36px; padding: 0 12px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3)"
             @click="unlocked = !unlocked">{{ unlocked ? 'Lock map' : 'Use map' }}</button>

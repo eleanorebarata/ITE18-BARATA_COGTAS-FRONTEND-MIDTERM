@@ -363,9 +363,9 @@ const when = (iso: string) =>
             </div>
 
             <!-- PASSENGER LIVE LOCATION -->
-            <DriverPassengerMap
+            <PassengerTracker
               v-if="tab === 'schedule'"
-              :booking-id="b.id"
+              :booking="b"
             />
 
             <!-- SCHEDULE ACTIONS -->

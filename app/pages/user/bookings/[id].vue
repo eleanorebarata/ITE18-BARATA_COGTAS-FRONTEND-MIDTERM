@@ -151,6 +151,7 @@ const when = (iso: string) => new Date(iso).toLocaleString('en-PH', { dateStyle:
       
       <PaymentPanel :booking="booking" @paid="load" />
       <DriverTracker :booking="booking" />
+      <PassengerLocationShare :booking="booking" />
       <BookingExtras :booking="booking" />
  <section v-if="config.public.useMock && config.public.showDevTools" style="margin-top: 32px; border: 2px dashed #b58900; border-radius: 12px; padding: 16px">
         <strong>Testing tools (mock only, removed before the Final)</strong>
