@@ -251,54 +251,72 @@ async function logout() {
       <slot />
     </div>
 
-    <!-- PASSENGER MOBILE BOTTOM NAVIGATION -->
-    <nav
-      v-if="!driver"
-      class="tabbar passenger-tabbar"
-      aria-label="Passenger navigation"
-    >
+  
+<!-- DRIVER MOBILE BOTTOM NAVIGATION -->
+<nav
+  v-if="driver"
+  class="tabbar driver-tabbar"
+  aria-label="Driver navigation"
+>
+  <NuxtLink
+    v-for="t in tabs"
+    :key="t.label"
+    :to="tabTo(t)"
+    :class="{ 'is-active': isActive(t) }"
+    :aria-current="isActive(t) ? 'page' : undefined"
+  >
+    <span class="tab-ico">
+      <AppIcon :name="t.icon" :size="21" />
+    </span>
 
-      <NuxtLink
-        v-for="t in tabs"
-        :key="t.label"
-        :to="tabTo(t)"
-        :class="{
-          'is-active': isActive(t),
-          'tab-book': t.label === 'Book'
-        }"
-        :aria-current="isActive(t) ? 'page' : undefined"
-        :aria-label="t.label"
-      >
+    <span class="tab-label">{{ t.label }}</span>
+  </NuxtLink>
+</nav>
 
-        <!-- FLOATING BOOK BUTTON -->
-        <template v-if="t.label === 'Book'">
-          <span class="book-floating-icon">
-            <span class="book-plus"></span>
-          </span>
+<!-- PASSENGER MOBILE BOTTOM NAVIGATION -->
+<nav
+  v-if="!driver"
+  class="tabbar passenger-tabbar"
+  aria-label="Passenger navigation"
+>
+  <NuxtLink
+    v-for="t in tabs"
+    :key="t.label"
+    :to="tabTo(t)"
+    :class="{
+      'is-active': isActive(t),
+      'tab-book': t.label === 'Book'
+    }"
+    :aria-current="isActive(t) ? 'page' : undefined"
+    :aria-label="t.label"
+  >
+    <template v-if="t.label === 'Book'">
+      <span class="book-floating-icon">
+        <span class="book-plus"></span>
+      </span>
 
-          <span class="tab-label">Book</span>
-        </template>
+      <span class="tab-label">Book</span>
+    </template>
 
-        <!-- OTHER NAVIGATION ICONS -->
-        <template v-else>
-          <span class="tab-ico">
-            <AppIcon
-              :name="t.label === 'Activity' ? 'history' : t.icon"
-              :size="22"
-            />
-          </span>
+    <template v-else>
+      <span class="tab-ico">
+        <AppIcon
+          :name="t.label === 'Activity' ? 'history' : t.icon"
+          :size="22"
+        />
+      </span>
 
-          <span class="tab-label">{{ t.label }}</span>
-        </template>
+      <span class="tab-label">{{ t.label }}</span>
+    </template>
+  </NuxtLink>
+</nav>
 
-      </NuxtLink>
-
-    </nav>
+      
 
   </div>
 </template>
 
-<style scoped>
+<style>scoped>
 /* MOBILE HEADER */
 .mobile-header-actions {
   display: none;
@@ -524,4 +542,113 @@ async function logout() {
     padding-bottom: 110px;
   }
 }
+
+
+/* =========================================
+   DRIVER MOBILE BOTTOM NAVIGATION
+========================================= */
+
+
+/* =========================================
+   DRIVER MOBILE BOTTOM NAVIGATION
+========================================= */
+
+.driver-tabbar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+
+  .shell.is-driver .driver-sidebar {
+    display: none !important;
+  }
+
+  .shell.is-driver .driver-tabbar {
+    position: fixed !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    left: 12px !important;
+    right: 12px !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+
+    width: auto !important;
+    height: 76px !important;
+
+    align-items: center;
+    justify-content: space-around;
+
+    padding: 7px 5px !important;
+
+    background: #ffffff !important;
+    border: 1px solid #e2e9e4;
+    border-radius: 22px;
+
+    box-shadow: 0 8px 28px rgba(25, 60, 40, 0.12);
+
+    z-index: 9999 !important;
+  }
+
+  /* Individual navigation items */
+  .shell.is-driver .driver-tabbar > a {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    background: transparent !important;
+    color: #78847c !important;
+
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+
+    border-radius: 12px;
+    box-shadow: none !important;
+  }
+
+  /* Icon container */
+  .shell.is-driver .driver-tabbar .tab-ico {
+    width: 38px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #78847c !important;
+    background: transparent !important;
+    border-radius: 20px;
+  }
+
+  /* Active icon only */
+  .shell.is-driver .driver-tabbar > a.is-active {
+    background: transparent !important;
+    color: #17613d !important;
+    font-weight: 700;
+  }
+
+  .shell.is-driver .driver-tabbar > a.is-active .tab-ico {
+    background: #e8f2eb !important;
+    color: #17613d !important;
+  }
+
+  .shell.is-driver .driver-tabbar .tab-label {
+    line-height: 15px;
+  }
+
+  /* Content clearance */
+  .shell.is-driver .content {
+    margin-left: 0 !important;
+    padding-bottom: 115px !important;
+  }
+}
+
 </style>

@@ -20,7 +20,7 @@ async function logout() {
 </script>
 
 <template>
-  <main class="page">
+  <main class="page driver-account-page">
 
     <!-- DRIVER PROFILE -->
     <ProfileCard role-label="Driver account">
@@ -28,8 +28,7 @@ async function logout() {
         <p class="meta">
           {{ profile.vehicleType }}
           &middot;
-          Plate
-          <strong>{{ profile.plateNumber }}</strong>
+          Plate <strong>{{ profile.plateNumber }}</strong>
         </p>
 
         <span
@@ -47,18 +46,31 @@ async function logout() {
     </ProfileCard>
 
     <!-- ACCOUNT OPTIONS -->
-    <div class="card flush">
+    <section class="card flush account-options">
 
-      <!-- MY REPORTS -->
-             <NuxtLink to="/driver/wallet" class="row">
-                  <NuxtLink to="/driver/gcash" class="row">
-        <span class="ico-circle"><AppIcon name="tag" :size="20" /></span>
-        <span class="grow">My GCash<span class="meta" style="display: block; font-weight: 400">Number and QR code for passengers</span></span>
+      <NuxtLink to="/driver/gcash" class="row">
+        <span class="ico-circle">
+          <AppIcon name="qr-code" :size="20" />
+        </span>
+        <span class="grow">
+          My GCash
+          <span class="meta option-description">
+            Number and QR code for passengers
+          </span>
+        </span>
         <AppIcon name="chevron" :size="18" class="chev" />
       </NuxtLink>
-      
-        <span class="ico-circle"><AppIcon name="tag" :size="20" /></span>
-        <span class="grow">My wallet<span class="meta" style="display: block; font-weight: 400">Online payments from passengers</span></span>
+
+      <NuxtLink to="/driver/wallet" class="row">
+        <span class="ico-circle">
+          <AppIcon name="wallet" :size="20" />
+        </span>
+        <span class="grow">
+          My Wallet
+          <span class="meta option-description">
+            View your online earnings and payment history
+          </span>
+        </span>
         <AppIcon name="chevron" :size="18" class="chev" />
       </NuxtLink>
 
@@ -66,40 +78,29 @@ async function logout() {
         <span class="ico-circle">
           <AppIcon name="flag" :size="20" />
         </span>
-
         <span class="grow">
           My reports
-          <span
-            class="meta"
-            style="display: block; font-weight: 400"
-          >
+          <span class="meta option-description">
             Reports you sent about passengers
           </span>
         </span>
-
         <AppIcon name="chevron" :size="18" class="chev" />
       </NuxtLink>
 
-      <!-- ROUTES AND FARES -->
       <NuxtLink to="/routes" class="row">
         <span class="ico-circle">
-          <AppIcon name="tag" :size="20" />
+          <AppIcon name="map" :size="20" />
         </span>
-
         <span class="grow">
           Routes and fares
-          <span
-            class="meta"
-            style="display: block; font-weight: 400"
-          >
+          <span class="meta option-description">
             See the fare rules
           </span>
         </span>
-
         <AppIcon name="chevron" :size="18" class="chev" />
       </NuxtLink>
 
-      <!-- MOBILE LOGOUT ONLY -->
+      <!-- MOBILE LOGOUT -->
       <button
         type="button"
         class="row danger mobile-account-logout"
@@ -114,10 +115,7 @@ async function logout() {
 
         <span class="grow">
           Log out
-          <span
-            class="meta"
-            style="display: block; font-weight: 400"
-          >
+          <span class="meta option-description">
             End this session securely
           </span>
         </span>
@@ -125,17 +123,27 @@ async function logout() {
         <AppIcon name="chevron" :size="18" class="chev" />
       </button>
 
-    </div>
+    </section>
   </main>
 </template>
 
 <style scoped>
-/* Hide account logout on desktop */
+.account-options {
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.option-description {
+  display: block;
+  font-weight: 400;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
 .mobile-account-logout {
   display: none !important;
 }
 
-/* Show account logout on mobile */
 @media (max-width: 767px) {
   .mobile-account-logout {
     display: flex !important;
