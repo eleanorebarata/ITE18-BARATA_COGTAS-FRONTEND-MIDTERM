@@ -154,7 +154,8 @@ const when = (iso: string) => new Date(iso).toLocaleString('en-PH', { dateStyle:
           <button type="button" class="btn-primary" :disabled="busyId === b.id" @click="complete(b.id)">Mark as completed</button>
         </div>
       </article>
-
+      
+      <PassengerTracker v-for="r in schedule" :key="r.id" :booking="r" />
       <DriverLocationShare :has-active-ride="schedule.length > 0" />
 
       <section v-if="config.public.useMock && config.public.showDevTools" style="margin-top: 24px; border: 2px dashed #b58900; border-radius: 12px; padding: 16px">
