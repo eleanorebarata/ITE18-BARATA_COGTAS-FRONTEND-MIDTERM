@@ -14,7 +14,7 @@ const tabs = [
 ]
 
 const copy = {
-  passenger: { sub: 'Passengers and administrators log in here.', label: 'Email', ph: 'Enter your email', create: '/auth/user-register' },
+  passenger: { sub: 'Welcome back, Passenger!', label: 'Email', ph: 'Enter your email', create: '/auth/user-register' },
   driver: { sub: 'For approved CSU Mobility drivers.', label: 'Email', ph: 'Enter your email', create: '/auth/driver-register' },
   admin: { sub: 'Passengers and administrators log in here.', label: 'Email', ph: 'Enter your email', create: '' }
 } as const
@@ -64,13 +64,15 @@ async function submit() {
 <template>
   <main class="auth-panel">
     <div class="auth-head">
-      <BrandMark :size="38" />
-      <div><strong>CSU Mobility</strong><small>Caraga State University</small></div>
-    </div>
+  <BrandMark :size="38" />
+  <div>
+    <strong>CSU Mobility</strong>
+    <small>Caraga State University</small>
+  </div>
+</div>
 
-    <p class="eyebrow">Welcome back</p>
-    <h1>Log in</h1>
-    <p class="lead">{{ copy[role].sub }}</p>
+<h1>Log in</h1>
+<p class="lead">{{ copy[role].sub }}</p>
 
     <AuthTabs :tabs="tabs" />
 
@@ -102,7 +104,7 @@ async function submit() {
     </form>
 
     <p v-if="copy[role].create" class="center" style="margin-top: 16px">
-      <NuxtLink :to="copy[role].create">Create account</NuxtLink>
+      Don't have an account? <NuxtLink :to="copy[role].create">Create one</NuxtLink>
     </p>
   </main>
 </template>
