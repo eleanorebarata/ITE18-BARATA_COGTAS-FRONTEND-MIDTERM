@@ -1,78 +1,18 @@
 <script setup lang="ts">
-import { useTrackingService } from '~/services/tracking'
-
 const props = defineProps<{ hasActiveRide: boolean }>()
-const service = useTrackingService()
+const { sharing, error, lastSent, start, stop } = useDriverSharing()
 
-const sharing = ref(false)
-const error = ref('')
-const lastSent = ref<Date | null>(null)
-let watchId: number | null = null
-let lastSentAt = 0
-
-function clearWatch() {
-  if (watchId !== null) navigator.geolocation.clearWatch(watchId)
-  watchId = null
-}
-
-async function push(pos: GeolocationPosition) {
-  const now = Date.now()
-  if (now - lastSentAt < SHARE_EVERY_MS) return
-  lastSentAt = now
-  try {
-    await service.send({ lat: pos.coords.latitude, lng: pos.coords.longitude })
-    lastSent.value = new Date()
-    error.value = ''
-  } catch (e) {
-    const err = toApiError(e)
-    error.value = err.message
-    if (err.code === 'NO_ACTIVE_RIDE') await stop()
-  }
-}
-
-function onGeoError(e: GeolocationPositionError) {
-  if (e.code === 1) {
-    error.value = 'Location permission was denied. Allow location access in your browser to share.'
-    clearWatch()
-    sharing.value = false
-  } else if (e.code === 2) {
-    error.value = 'Your location is unavailable right now.'
-  } else {
-    error.value = 'Getting your location took too long. Trying again.'
-  }
-}
-
-function start() {
-  error.value = ''
-  if (!('geolocation' in navigator)) {
-    error.value = 'This browser cannot share location.'
-    return
-  }
-  sharing.value = true
-  lastSentAt = 0
-  watchId = navigator.geolocation.watchPosition(push, onGeoError, {
-    enableHighAccuracy: true,
-    maximumAge: 5000,
-    timeout: 15000
-  })
-}
-
-async function stop() {
-  clearWatch()
-  sharing.value = false
-  try {
-    await service.stop()
-  } catch {
-    // The server drops old positions by itself, so a failed stop is not fatal.
-  }
-}
+const sentAt = computed(() => (lastSent.value ? new Date(lastSent.value).toLocaleTimeString('en-PH') : ''))
 
 // If the ride ends or is cancelled, stop sharing automatically.
 watch(() => props.hasActiveRide, (active) => {
   if (!active && sharing.value) stop()
 })
 
-onBeforeUnmount(clearWatch)
+// Leaving the page stops sharing, so a passenger never sees an old position as if it were live.
+onBeforeUnmount(() => {
+  if (sharing.value) stop()
+})
 </script>
 
 <template>
@@ -86,7 +26,7 @@ onBeforeUnmount(clearWatch)
     <template v-else>
       <p v-if="sharing" role="status">
         Sharing your location with the passenger of your accepted ride.
-        <span v-if="lastSent">Last sent {{ lastSent.toLocaleTimeString('en-PH') }}.</span>
+        <span v-if="sentAt">Last sent {{ sentAt }}.</span>
       </p>
       <p v-else>Sharing is off. Turn it on so your passenger can see you arrive.</p>
 

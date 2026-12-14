@@ -13,8 +13,11 @@ const when = (iso: string) => new Date(iso).toLocaleDateString('en-PH', { dateSt
 </script>
 
 <template>
-  <main style="max-width: 640px; margin: 0 auto; padding: 16px">
-    <NuxtLink :to="back">&larr; Back</NuxtLink>
+ <main class="reports-page">
+   <NuxtLink :to="back" class="back-button">
+  <span class="back-arrow">←</span>
+  Back
+</NuxtLink>
     <h1>My reports</h1>
     <p>An administrator reviews every report. The status shows where yours stands.</p>
 
@@ -31,3 +34,41 @@ const when = (iso: string) => new Date(iso).toLocaleDateString('en-PH', { dateSt
     </ul>
   </main>
 </template>
+
+<style scoped>
+.reports-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  margin-bottom: 24px;
+  background: #e1f1e7;
+  color: #17613d;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.back-button:hover {
+  background: #cce8d7;
+}
+
+.back-arrow {
+  font-size: 19px;
+  line-height: 1;
+}
+
+@media (max-width: 768px) {
+  .reports-page {
+    padding: 20px 16px;
+  }
+}
+</style>

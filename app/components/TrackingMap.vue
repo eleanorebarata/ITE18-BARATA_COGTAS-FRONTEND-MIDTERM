@@ -3,8 +3,8 @@ import 'leaflet/dist/leaflet.css'
 import type { LatLng } from '~/types/api'
 
 const props = withDefaults(
-  defineProps<{ pickup: LatLng; driver: LatLng | null; label?: string }>(),
-  { label: 'Driver' }
+  defineProps<{ pickup: LatLng; driver: LatLng | null; mine?: LatLng | null; label?: string }>(),
+  { label: 'Driver', mine: null }
 )
 
 const el = ref<HTMLElement>()
@@ -12,8 +12,8 @@ const unlocked = ref(false)
 let map: any
 let L: any
 let otherMarker: any
-let fitted = false
-let hadOther = false
+let mineMarker: any
+let fitKey = ''
 let gone = false
 
 function sync() {
@@ -33,15 +33,29 @@ function sync() {
     otherMarker = null
   }
 
-  // Fit the view the first time and when the other person appears. After that the map can be moved freely.
-  const has = !!props.driver
-  if (!fitted || has !== hadOther) {
+  if (props.mine) {
+    const at = [props.mine.lat, props.mine.lng]
+    if (!mineMarker) {
+      mineMarker = L.circleMarker(at, { radius: 9, weight: 3, color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: 0.9 })
+        .addTo(map)
+        .bindTooltip('You')
+    } else {
+      mineMarker.setLatLng(at)
+    }
+  } else if (mineMarker) {
+    mineMarker.remove()
+    mineMarker = null
+  }
+
+  // Fit the view the first time and whenever a marker appears or disappears. After that the map can be moved freely.
+  const key = `${!!props.driver}-${!!props.mine}`
+  if (key !== fitKey) {
     const points: number[][] = [[props.pickup.lat, props.pickup.lng]]
     if (props.driver) points.push([props.driver.lat, props.driver.lng])
+    if (props.mine) points.push([props.mine.lat, props.mine.lng])
     if (points.length === 1) map.setView(points[0], 16)
     else map.fitBounds(points, { padding: [40, 40] })
-    fitted = true
-    hadOther = has
+    fitKey = key
   }
 }
 
@@ -77,7 +91,7 @@ onMounted(async () => {
   sync()
 })
 
-watch(() => [props.driver?.lat, props.driver?.lng], sync)
+watch(() => [props.driver?.lat, props.driver?.lng, props.mine?.lat, props.mine?.lng], sync)
 
 onBeforeUnmount(() => {
   gone = true
@@ -89,12 +103,13 @@ onBeforeUnmount(() => {
 <template>
   <div style="position: relative">
     <div ref="el" style="height: 300px; border-radius: 12px" role="application"
-         :aria-label="`Map showing the pickup point and the ${label.toLowerCase()}`" />
+         aria-label="Map showing the pickup point and live locations" />
     <button type="button" :aria-pressed="unlocked"
             style="position: absolute; top: 10px; right: 10px; z-index: 2; min-height: 36px; padding: 0 12px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3)"
             @click="unlocked = !unlocked">{{ unlocked ? 'Lock map' : 'Use map' }}</button>
     <p class="meta" style="margin-top: 6px">
-      {{ unlocked ? 'Map is active. Press Lock map to scroll the page again.' : 'Press Use map to move and zoom the map.' }}
+      Green: pickup point. <template v-if="mine">Blue: you. </template>Red: {{ label.toLowerCase() }}.
+      {{ unlocked ? 'Press Lock map to scroll the page again.' : 'Press Use map to move and zoom.' }}
     </p>
   </div>
 </template>
