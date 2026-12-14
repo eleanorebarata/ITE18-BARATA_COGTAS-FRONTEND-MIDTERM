@@ -179,62 +179,34 @@ async function logout() {
         </NuxtLink>
       </nav>
 
-      <!-- DESKTOP PROFILE -->
-      <div class="appbar-right" :class="{ 'mobile-hide': minimal }">
+      <!-- SINGLE HEADER ACTIONS: BELL + AVATAR -->
+      <div class="appbar-right">
 
-        <NuxtLink
-          :to="profileTo"
-          class="profile-link"
-          :class="{ 'is-active': profileActive }"
-          aria-label="My account"
-        >
-          <span class="avatar" aria-hidden="true" style="overflow: hidden">
-            <img
-              v-if="avatar"
-              :src="avatar"
-              alt=""
-              style="width: 100%; height: 100%; object-fit: cover"
-            />
-            <template v-else>{{ initial }}</template>
-          </span>
-
-          <span class="who">{{ auth.user?.name }}</span>
-        </NuxtLink>
-
-        <button
-          type="button"
-          class="btn-ghost"
-          aria-label="Log out"
-          @click="logout"
-        >
-          <AppIcon name="logout" :size="18" />
-          <span>Log out</span>
-        </button>
-
-      </div>
-
-      <!-- MOBILE HEADER ACTIONS -->
-      <div v-if="minimal" class="mobile-header-actions">
-
-        <!-- WHITE OUTLINE NOTIFICATION BELL -->
+        <!-- NOTIFICATION BELL -->
         <NuxtLink
           :to="notificationsTo"
-          class="header-icon-button"
+          class="desktop-notification-button"
           aria-label="Notifications"
+          :aria-current="
+            notificationsTab && isActive(notificationsTab)
+              ? 'page'
+              : undefined
+          "
         >
-          <AppIcon name="bell" :size="26" />
+          <AppIcon name="bell" :size="25" />
         </NuxtLink>
 
-        <!-- PROFILE AVATAR -->
+        <!-- AVATAR ONLY -->
         <NuxtLink
           :to="profileTo"
-          class="header-profile-avatar"
-          aria-label="My profile"
+          class="desktop-profile-avatar"
+          :class="{ 'is-active': profileActive }"
+          aria-label="My account"
         >
           <img
             v-if="avatar"
             :src="avatar"
-            alt="Profile picture"
+            alt=""
           />
 
           <span v-else>
@@ -251,142 +223,173 @@ async function logout() {
       <slot />
     </div>
 
-  
-<!-- DRIVER MOBILE BOTTOM NAVIGATION -->
-<nav
-  v-if="driver"
-  class="tabbar driver-tabbar"
-  aria-label="Driver navigation"
->
-  <NuxtLink
-    v-for="t in tabs"
-    :key="t.label"
-    :to="tabTo(t)"
-    :class="{ 'is-active': isActive(t) }"
-    :aria-current="isActive(t) ? 'page' : undefined"
-  >
-    <span class="tab-ico">
-      <AppIcon :name="t.icon" :size="21" />
-    </span>
+    <!-- DRIVER MOBILE BOTTOM NAVIGATION -->
+    <nav
+      v-if="driver"
+      class="tabbar driver-tabbar"
+      aria-label="Driver navigation"
+    >
+      <NuxtLink
+        v-for="t in tabs"
+        :key="t.label"
+        :to="tabTo(t)"
+        :class="{ 'is-active': isActive(t) }"
+        :aria-current="isActive(t) ? 'page' : undefined"
+      >
+        <span class="tab-ico">
+          <AppIcon :name="t.icon" :size="21" />
+        </span>
 
-    <span class="tab-label">{{ t.label }}</span>
-  </NuxtLink>
-</nav>
+        <span class="tab-label">{{ t.label }}</span>
+      </NuxtLink>
+    </nav>
 
-<!-- PASSENGER MOBILE BOTTOM NAVIGATION -->
-<nav
-  v-if="!driver"
-  class="tabbar passenger-tabbar"
-  aria-label="Passenger navigation"
->
-  <NuxtLink
-    v-for="t in tabs"
-    :key="t.label"
-    :to="tabTo(t)"
-    :class="{
-      'is-active': isActive(t),
-      'tab-book': t.label === 'Book'
-    }"
-    :aria-current="isActive(t) ? 'page' : undefined"
-    :aria-label="t.label"
-  >
-    <template v-if="t.label === 'Book'">
-      <span class="book-floating-icon">
-        <span class="book-plus"></span>
-      </span>
+    <!-- PASSENGER MOBILE BOTTOM NAVIGATION -->
+    <nav
+      v-if="!driver"
+      class="tabbar passenger-tabbar"
+      aria-label="Passenger navigation"
+    >
+      <NuxtLink
+        v-for="t in tabs"
+        :key="t.label"
+        :to="tabTo(t)"
+        :class="{
+          'is-active': isActive(t),
+          'tab-book': t.label === 'Book'
+        }"
+        :aria-current="isActive(t) ? 'page' : undefined"
+        :aria-label="t.label"
+      >
+        <template v-if="t.label === 'Book'">
+          <span class="book-floating-icon">
+            <span class="book-plus"></span>
+          </span>
 
-      <span class="tab-label">Book</span>
-    </template>
+          <span class="tab-label">Book</span>
+        </template>
 
-    <template v-else>
-      <span class="tab-ico">
-        <AppIcon
-          :name="t.label === 'Activity' ? 'history' : t.icon"
-          :size="22"
-        />
-      </span>
+        <template v-else>
+          <span class="tab-ico">
+            <AppIcon
+              :name="t.label === 'Activity' ? 'history' : t.icon"
+              :size="22"
+            />
+          </span>
 
-      <span class="tab-label">{{ t.label }}</span>
-    </template>
-  </NuxtLink>
-</nav>
-
-      
+          <span class="tab-label">{{ t.label }}</span>
+        </template>
+      </NuxtLink>
+    </nav>
 
   </div>
 </template>
 
-<style>scoped>
-/* MOBILE HEADER */
-.mobile-header-actions {
-  display: none;
+<style scoped>
+
+/* =========================================
+   PASSENGER HEADER
+========================================= */
+
+.appbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-left: auto;
+  flex-shrink: 0;
 }
+
+/* NOTIFICATION BELL */
+
+.desktop-notification-button {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #ffffff !important;
+  background: transparent;
+  border-radius: 50%;
+
+  text-decoration: none;
+  flex-shrink: 0;
+
+  transition: background 0.2s ease;
+}
+
+.desktop-notification-button :deep(svg) {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  fill: none !important;
+  stroke-width: 2.2px !important;
+  opacity: 1 !important;
+}
+
+.desktop-notification-button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* CIRCULAR AVATAR */
+
+.desktop-profile-avatar {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+
+  background: transparent;
+  color: #ffffff !important;
+
+  font-size: 19px;
+  font-weight: 600;
+
+  text-decoration: none;
+  flex-shrink: 0;
+
+  transition: background 0.2s ease;
+}
+
+.desktop-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.desktop-profile-avatar span {
+  color: #ffffff !important;
+}
+
+.desktop-profile-avatar:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.desktop-profile-avatar.is-active {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+}
+
+/* =========================================
+   MOBILE HEADER
+   Same two elements; no duplicate markup.
+========================================= */
 
 @media (max-width: 768px) {
 
-  .mobile-header-actions {
+  .appbar {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin-left: auto;
-    flex-shrink: 0;
-  }
-
-  /* NOTIFICATION BELL */
-  .header-icon-button {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    color: #ffffff !important;
-    text-decoration: none;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .header-icon-button :deep(svg) {
-    color: #ffffff !important;
-    stroke: #ffffff !important;
-    opacity: 1 !important;
-    stroke-width: 2.2px !important;
-    fill: none !important;
-  }
-
-  .header-icon-button:active {
-    background: rgba(255, 255, 255, 0.15);
-  }
-
-  /* PROFILE AVATAR */
-  .header-profile-avatar {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    overflow: hidden;
-    border-radius: 50%;
-
-    background: #17613d;
-    border: 2px solid #ffffff;
-
-    color: #ffffff;
-    font-size: 16px;
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .header-profile-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
 
   .appbar .brand {
@@ -394,7 +397,30 @@ async function logout() {
     min-width: 0;
   }
 
-  /* PASSENGER BOTTOM NAVIGATION */
+  .appbar-right {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
+
+  .desktop-notification-button {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+  }
+
+  .desktop-profile-avatar {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    font-size: 16px;
+  }
+
+  /* =========================================
+     PASSENGER BOTTOM NAVIGATION
+  ========================================= */
+
   .passenger-tabbar {
     position: fixed !important;
     left: 12px !important;
@@ -440,6 +466,7 @@ async function logout() {
   }
 
   /* NORMAL ICONS */
+
   .passenger-tabbar .tab-ico {
     width: 38px;
     height: 34px;
@@ -455,6 +482,7 @@ async function logout() {
   }
 
   /* ACTIVE NAVIGATION */
+
   .passenger-tabbar > a.is-active:not(.tab-book) .tab-ico {
     background: #17613d;
     color: #ffffff;
@@ -470,6 +498,7 @@ async function logout() {
   }
 
   /* CENTER BOOK BUTTON */
+
   .passenger-tabbar > a.tab-book {
     position: relative;
     justify-content: flex-end;
@@ -503,6 +532,7 @@ async function logout() {
   }
 
   /* WHITE PLUS SIGN */
+
   .book-plus {
     position: relative;
     display: block;
@@ -538,16 +568,11 @@ async function logout() {
   }
 
   /* PAGE CONTENT CLEARANCE */
+
   .is-app .content {
     padding-bottom: 110px;
   }
 }
-
-
-/* =========================================
-   DRIVER MOBILE BOTTOM NAVIGATION
-========================================= */
-
 
 /* =========================================
    DRIVER MOBILE BOTTOM NAVIGATION
@@ -590,7 +615,8 @@ async function logout() {
     z-index: 9999 !important;
   }
 
-  /* Individual navigation items */
+  /* INDIVIDUAL NAVIGATION ITEMS */
+
   .shell.is-driver .driver-tabbar > a {
     flex: 1;
     min-width: 0;
@@ -614,7 +640,8 @@ async function logout() {
     box-shadow: none !important;
   }
 
-  /* Icon container */
+  /* ICON CONTAINER */
+
   .shell.is-driver .driver-tabbar .tab-ico {
     width: 38px;
     height: 34px;
@@ -628,7 +655,8 @@ async function logout() {
     border-radius: 20px;
   }
 
-  /* Active icon only */
+  /* ACTIVE ICON */
+
   .shell.is-driver .driver-tabbar > a.is-active {
     background: transparent !important;
     color: #17613d !important;
@@ -644,7 +672,8 @@ async function logout() {
     line-height: 15px;
   }
 
-  /* Content clearance */
+  /* CONTENT CLEARANCE */
+
   .shell.is-driver .content {
     margin-left: 0 !important;
     padding-bottom: 115px !important;
