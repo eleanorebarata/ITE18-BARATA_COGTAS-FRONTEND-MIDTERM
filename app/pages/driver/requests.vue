@@ -66,6 +66,61 @@ const history = computed(() =>
   )
 )
 
+const getDayStart = (date: Date) => {
+  const d = new Date(date)
+  d.setHours(0, 0, 0, 0)
+  return d
+}
+
+const getDayEnd = (date: Date) => {
+  const d = getDayStart(date)
+  d.setDate(d.getDate() + 1)
+  return d
+}
+
+const completedRides = computed(() =>
+  bookings.value.filter(b =>
+    b.status === 'Completed' &&
+    b.completedAt &&
+    b.actualFare !== undefined
+  )
+)
+
+const earningsBetween = (start: Date, end: Date) =>
+  completedRides.value
+    .filter(b => {
+      const completed = new Date(b.completedAt!)
+      return completed >= start && completed < end
+    })
+    .reduce((total, b) => total + (b.actualFare ?? 0), 0)
+
+// TODAY'S EARNINGS
+const todayEarnings = computed(() => {
+  const today = getDayStart(new Date())
+  return earningsBetween(today, getDayEnd(today))
+})
+
+// YESTERDAY'S EARNINGS
+const yesterdayEarnings = computed(() => {
+  const yesterday = getDayStart(new Date())
+  yesterday.setDate(yesterday.getDate() - 1)
+
+  return earningsBetween(yesterday, getDayEnd(yesterday))
+})
+
+// THIS WEEK'S EARNINGS
+const weeklyEarnings = computed(() => {
+  const today = getDayStart(new Date())
+  const monday = new Date(today)
+
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7))
+
+  const nextMonday = new Date(monday)
+  nextMonday.setDate(monday.getDate() + 7)
+
+  return earningsBetween(monday, nextMonday)
+})
+
 
 const counts = computed(() => ({
   requests: requests.value.length,
@@ -91,8 +146,7 @@ async function accept(id: string) {
 
   try {
     await service.accept(id)
-       banner.value = 'Request accepted. It is now in your Schedule.'
-    tab.value = 'schedule'
+    banner.value = 'Request accepted. It is now in your Schedule.'
   } catch (e) {
     banner.value = toApiError(e).message
   } finally {
@@ -419,11 +473,10 @@ const when = (iso: string) =>
         </div>
       </section>
 
-     <!-- DRIVER LOCATION SHARING -->
-<DriverLocationShare
-  v-if="tab === 'schedule' && schedule.length > 0"
-  :has-active-ride="schedule.length > 0"
-/>
+      <!-- DRIVER LOCATION SHARING -->
+      <DriverLocationShare
+        :has-active-ride="schedule.length > 0"
+      />
 
       <!-- DEVELOPMENT TOOLS -->
       <section
