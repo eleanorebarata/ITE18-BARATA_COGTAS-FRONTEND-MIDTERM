@@ -490,7 +490,6 @@ async function logout() {
 
   </div>
 </template>
-
 <style scoped>
 
 /* =========================================

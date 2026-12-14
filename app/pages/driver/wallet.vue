@@ -1,164 +1,195 @@
 
 <script setup lang="ts">
-import { usePaymentService } from '~/services/payments'
+import { useDriverService } from '~/services/driver'
+import type { Booking } from '~/types/api'
 
-definePageMeta({ middleware: ['auth', 'role'], role: 'driver' })
+definePageMeta({
+  middleware: ['auth', 'role'],
+  role: 'driver'
+})
 
-const service = usePaymentService()
+const service = useDriverService()
 
-const { data: wallet, error, pending } = await useAsyncData(
-  'driver-wallet',
-  () => service.wallet(),
+interface EarningsBooking extends Booking {
+  completedAt?: string
+  actualFare?: number
+}
+
+const {
+  data: bookings,
+  pending,
+  error
+} = await useAsyncData(
+  'driver-wallet-earnings',
+  () => service.bookings(),
   { server: false }
 )
 
-const peso = (n: number) =>
-  `₱${n.toLocaleString('en-PH', {
+const peso = (amount: number) =>
+  `₱${amount.toLocaleString('en-PH', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   })}`
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString('en-PH', {
-    dateStyle: 'medium',
-    timeStyle: 'short'
-  })
+// Completed rides with actual fares
+const completedRides = computed(() =>
+  ((bookings.value ?? []) as EarningsBooking[]).filter(b =>
+    b.status === 'Completed' &&
+    b.completedAt &&
+    typeof b.actualFare === 'number'
+  )
+)
+
+// Calculate earnings between dates
+function earningsBetween(start: Date, end: Date) {
+  return completedRides.value
+    .filter(b => {
+      const date = new Date(b.completedAt!)
+      return date >= start && date < end
+    })
+    .reduce((total, b) => total + (b.actualFare ?? 0), 0)
+}
+
+// Today's earnings
+const todayEarnings = computed(() => {
+  const start = new Date()
+  start.setHours(0, 0, 0, 0)
+
+  const end = new Date(start)
+  end.setDate(end.getDate() + 1)
+
+  return earningsBetween(start, end)
+})
+
+// Yesterday's earnings
+const yesterdayEarnings = computed(() => {
+  const end = new Date()
+  end.setHours(0, 0, 0, 0)
+
+  const start = new Date(end)
+  start.setDate(start.getDate() - 1)
+
+  return earningsBetween(start, end)
+})
+
+// This week's earnings (Monday to Sunday)
+const weeklyEarnings = computed(() => {
+  const start = new Date()
+  start.setHours(0, 0, 0, 0)
+
+  start.setDate(
+    start.getDate() - ((start.getDay() + 6) % 7)
+  )
+
+  const end = new Date(start)
+  end.setDate(end.getDate() + 7)
+
+  return earningsBetween(start, end)
+})
 </script>
 
 <template>
   <main class="page wallet-page">
 
-    <!-- BACK -->
     <NuxtLink to="/driver/account" class="back">
-      &larr; Account
+      ← Account
     </NuxtLink>
 
     <div class="wallet-heading">
       <p class="eyebrow">DRIVER FINANCES</p>
-      <h1>My Wallet</h1>
+      <h1>My Earnings</h1>
       <p class="meta">
-        Manage and monitor your online earnings.
+        Monitor your earnings from completed rides.
       </p>
     </div>
 
-    <p v-if="error" role="alert" class="wallet-error">
-      Could not load your wallet. Please try again.
+    <p v-if="pending" class="empty">
+      Loading earnings...
     </p>
 
-    <p v-else-if="pending" class="empty">
-      Loading wallet...
+    <p v-else-if="error" class="wallet-error">
+      Could not load your earnings. Please try again.
     </p>
 
-    <template v-else-if="wallet">
+    <template v-else>
 
-      <!-- BALANCE CARD -->
-      <section class="balance-card">
+      <section class="earnings-overview">
 
-        <div class="balance-top">
-          <span class="balance-icon">
-            <AppIcon name="wallet" :size="23" />
-          </span>
+        <p class="eyebrow">YOUR EARNINGS</p>
+        <h2>Earnings Overview</h2>
 
-          <span class="balance-label">
-            AVAILABLE BALANCE
-          </span>
-        </div>
+        <!-- TODAY -->
+        <article class="earnings-card today">
+          <p>Today's Earnings</p>
+          <h2>{{ peso(todayEarnings) }}</h2>
+          <small>Actual fares collected today</small>
+        </article>
 
-        <h2 class="balance-amount">
-          {{ peso(wallet.balance) }}
-        </h2>
+        <!-- YESTERDAY -->
+        <article class="earnings-card">
+          <p>Yesterday's Earnings</p>
+          <h2>{{ peso(yesterdayEarnings) }}</h2>
+          <small>Actual fares collected yesterday</small>
+        </article>
 
-        <p class="balance-description">
-          Your earnings from online passenger payments.
+        <!-- THIS WEEK -->
+        <article class="earnings-card">
+          <p>This Week's Earnings</p>
+          <h2>{{ peso(weeklyEarnings) }}</h2>
+          <small>Monday to Sunday</small>
+        </article>
+
+        <!-- COMPLETED RIDES HISTORY -->
+<section class="history-section">
+  <div class="history-heading">
+    <div>
+      <p class="eyebrow">YOUR RECORDS</p>
+      <h2>Completed Rides & Earnings</h2>
+    </div>
+
+    <span class="transaction-count">
+      {{ completedRides.length }} rides
+    </span>
+  </div>
+
+  <div v-if="!completedRides.length" class="history-empty">
+    No completed rides yet.
+  </div>
+
+  <article
+    v-for="ride in [...completedRides].sort(
+      (a, b) =>
+        new Date(b.completedAt!).getTime() -
+        new Date(a.completedAt!).getTime()
+    )"
+    :key="ride.id"
+    class="history-item"
+  >
+    <div>
+      <strong>
+        {{ ride.pickup }} → {{ ride.destination }}
+      </strong>
+
+      <p>
+        {{ new Date(ride.completedAt!).toLocaleString('en-PH') }}
+      </p>
+
+      <small>
+        {{ ride.paymentMethod === 'online' ? 'GCash' : 'Cash' }}
+      </small>
+    </div>
+
+    <strong class="history-amount">
+      {{ peso(ride.actualFare ?? 0) }}
+    </strong>
+  </article>
+</section>
+
+        <p class="earnings-note">
+          Earnings are calculated using actual fares from
+          completed rides. Cash and GCash payments are
+          collected directly by the driver.
         </p>
-
-        <div class="balance-footer">
-          <AppIcon name="shield-check" :size="16" />
-          <span>CSU Mobility Wallet</span>
-        </div>
-
-      </section>
-
-      <!-- PAYMENT INFORMATION -->
-      <section class="payment-note">
-        <span class="note-icon">
-          <AppIcon name="info" :size="19" />
-        </span>
-
-        <p>
-          Cash fares are paid directly to you and
-          do not appear in this wallet.
-        </p>
-      </section>
-
-      <!-- TRANSACTION HISTORY -->
-      <div class="history-heading">
-        <div>
-          <p class="eyebrow">YOUR TRANSACTIONS</p>
-          <h2>Payment history</h2>
-        </div>
-
-        <span class="transaction-count">
-          {{ wallet.transactions.length }} records
-        </span>
-      </div>
-
-      <section class="history-card">
-
-        <div
-          v-if="!wallet.transactions.length"
-          class="empty-history"
-        >
-          <span class="empty-icon">
-            <AppIcon name="receipt" :size="27" />
-          </span>
-
-          <strong>No transactions yet</strong>
-
-          <p>
-            Your online passenger payments will
-            appear here.
-          </p>
-        </div>
-
-        <template v-else>
-          <article
-            v-for="t in wallet.transactions"
-            :key="t.id"
-            class="transaction-row"
-          >
-            <span class="transaction-icon">
-              <AppIcon
-                :name="t.type === 'payment' ? 'arrow-down-left' : 'arrow-up-right'"
-                :size="20"
-              />
-            </span>
-
-            <div class="transaction-info">
-              <strong>
-                {{ t.type === 'payment'
-                  ? 'Payment received'
-                  : 'Refund'
-                }}
-              </strong>
-
-              <p>{{ t.route }}</p>
-
-              <span>
-                {{ t.passenger }} &middot; {{ t.via }}
-              </span>
-
-              <small>{{ when(t.at) }}</small>
-            </div>
-
-            <strong
-              class="transaction-amount"
-              :class="t.type === 'payment' ? 'positive' : 'negative'"
-            >
-              {{ t.type === 'payment' ? '+' : '-' }}{{ peso(t.amount) }}
-            </strong>
-          </article>
-        </template>
 
       </section>
 
@@ -169,12 +200,12 @@ const when = (iso: string) =>
 
 <style scoped>
 .wallet-page {
-  max-width: 760px;
+  max-width: 900px;
   margin: 0 auto;
 }
 
 .wallet-heading {
-  margin: 22px 0;
+  margin: 22px 0 28px;
 }
 
 .wallet-heading h1 {
@@ -183,191 +214,55 @@ const when = (iso: string) =>
   font-weight: 800;
 }
 
-.balance-card {
-  padding: 25px;
-  border-radius: 22px;
-  background: linear-gradient(135deg, #17613d, #104b30);
-  color: white;
-  box-shadow: 0 8px 22px rgba(23, 97, 61, 0.15);
-}
-
-.balance-top {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
-
-.balance-icon {
-  width: 43px;
-  height: 43px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 13px;
-  background: rgba(255,255,255,.15);
-}
-
-.balance-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.balance-amount {
-  font-size: clamp(30px, 7vw, 42px);
-  font-weight: 800;
-  margin: 23px 0 5px;
-  overflow-wrap: anywhere;
-}
-
-.balance-description {
-  font-size: 13px;
-  color: rgba(255,255,255,.8);
-  margin: 0;
-}
-
-.balance-footer {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 25px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255,255,255,.2);
-  font-size: 12px;
-  color: rgba(255,255,255,.85);
-}
-
-.payment-note {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px;
-  margin: 16px 0 30px;
-  background: #eaf3ed;
-  border-radius: 14px;
-  color: #315e46;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.payment-note p {
-  margin: 0;
-}
-
-.note-icon {
-  flex-shrink: 0;
-}
-
-.history-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 15px;
-}
-
-.history-heading h2 {
-  font-size: 21px;
-  margin: 3px 0;
-}
-
-.transaction-count {
-  font-size: 12px;
-  color: #17613d;
-  background: #e8f3ed;
-  padding: 8px 12px;
-  border-radius: 20px;
-  white-space: nowrap;
-}
-
-.history-card {
+.earnings-overview {
   background: white;
   border: 1px solid #e5eae6;
-  border-radius: 18px;
-  overflow: hidden;
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 5px 18px rgba(20, 70, 45, .05);
 }
 
-.transaction-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 17px;
-  border-bottom: 1px solid #edf0ed;
+.earnings-overview > h2 {
+  font-size: 21px;
+  margin: 10px 0 18px;
 }
 
-.transaction-row:last-child {
-  border-bottom: 0;
+.earnings-card {
+  padding: 22px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: #f4f7f4;
+  border: 1px solid #e5eae6;
 }
 
-.transaction-icon {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 13px;
-  background: #e8f3ed;
-  color: #17613d;
+.earnings-card.today {
+  background: #17613d;
+  color: white;
+  border-color: #17613d;
 }
 
-.transaction-info {
-  flex: 1;
-  min-width: 0;
+.earnings-card p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
 }
 
-.transaction-info strong {
-  font-size: 14px;
+.earnings-card h2 {
+  font-size: 32px;
+  font-weight: 800;
+  margin: 12px 0 5px;
 }
 
-.transaction-info p {
-  margin: 4px 0;
+.earnings-card small {
   font-size: 13px;
-  color: #45534b;
+  opacity: .8;
 }
 
-.transaction-info span,
-.transaction-info small {
-  display: block;
-  font-size: 11px;
-  color: #7b8580;
-  margin-top: 4px;
-}
-
-.transaction-amount {
+.earnings-note {
+  color: #78837c;
   font-size: 13px;
-  white-space: nowrap;
-}
-
-.positive {
-  color: #17613d;
-}
-
-.negative {
-  color: #a52a2a;
-}
-
-.empty-history {
-  padding: 38px 20px;
-  text-align: center;
-}
-
-.empty-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 13px;
-  width: 55px;
-  height: 55px;
-  border-radius: 50%;
-  background: #e8f3ed;
-  color: #17613d;
-}
-
-.empty-history p {
-  color: #7b8580;
-  font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.6;
+  margin: 18px 0 0;
 }
 
 .wallet-error {
@@ -379,21 +274,73 @@ const when = (iso: string) =>
 
 @media (max-width: 600px) {
   .wallet-page {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding: 16px;
   }
 
-  .balance-card {
-    padding: 21px;
+  .earnings-overview {
+    padding: 18px;
   }
 
-  .transaction-row {
-    padding: 14px 11px;
-    gap: 9px;
+  .earnings-card {
+    padding: 19px;
   }
 
-  .transaction-amount {
-    font-size: 12px;
+  .earnings-card h2 {
+    font-size: 27px;
   }
 }
+
+.history-section {
+  margin-top: 28px;
+}
+
+.history-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.history-heading h2 {
+  font-size: 20px;
+  margin: 5px 0;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  background: white;
+  border: 1px solid #e5eae6;
+  border-radius: 14px;
+  margin-bottom: 10px;
+}
+
+.history-item p {
+  font-size: 12px;
+  color: #78837c;
+  margin: 6px 0;
+}
+
+.history-item small {
+  color: #78837c;
+}
+
+.history-amount {
+  color: #17613d;
+  white-space: nowrap;
+}
+
+.history-empty {
+  padding: 30px;
+  text-align: center;
+  background: white;
+  border: 1px solid #e5eae6;
+  border-radius: 14px;
+  color: #78837c;
+}
+
 </style>

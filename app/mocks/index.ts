@@ -64,7 +64,9 @@ const routes: Route[] = [
   ['GET', /^\/driver\/bookings$/, (_m, _b, _q, c) => driverBookings(uid(c))],
   ['POST', /^\/driver\/bookings\/([^/]+)\/accept$/, (m, _b, _q, c) => driverAccept(m[1]!, uid(c))],
   ['POST', /^\/driver\/bookings\/([^/]+)\/decline$/, (m, b, _q, c) => driverDecline(m[1]!, uid(c), b)],
-  ['POST', /^\/driver\/bookings\/([^/]+)\/complete$/, (m, _b, _q, c) => driverComplete(m[1]!, uid(c))],
+  ['POST', /^\/driver\/bookings\/([^/]+)\/complete$/, (m, b, _q, c) =>
+  driverComplete(m[1]!, uid(c), b)
+  ],
   ['POST', /^\/driver\/location$/, (_m, b, _q, c) => setDriverLocation(uid(c), b)],
   ['DELETE', /^\/driver\/location$/, (_m, _b, _q, c) => stopDriverLocation(uid(c))],
   ['GET', /^\/bookings\/([^/]+)\/location$/, (m, _b, _q, c) => getBookingTracking(uid(c), m[1]!)],

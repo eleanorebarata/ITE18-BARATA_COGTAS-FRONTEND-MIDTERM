@@ -246,7 +246,14 @@ async function bookFrom(id: string) {
         >
 
           <!-- CAMPUS IMAGE -->
-          <div class="photo tall place-photo" />
+        <div class="photo tall place-photo">
+        <img
+          v-if="p.photo"
+          :src="p.photo"
+          :alt="p.name"
+          class="place-uploaded-photo"
+  />
+</div>
 
           <!-- PLACE INFORMATION -->
           <div class="place-body">
@@ -941,5 +948,15 @@ async function bookFrom(id: string) {
     height: 130px;
     min-height: 130px;
   }
+}
+
+/* ADMIN-UPLOADED LOCATION PHOTO */
+
+.place-uploaded-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 </style>

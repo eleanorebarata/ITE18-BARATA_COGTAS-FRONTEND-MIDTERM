@@ -10,7 +10,11 @@ export function useDriverService() {
     accept: (id: string) => api<Booking>(`/driver/bookings/${id}/accept`, { method: 'POST' }),
     decline: (id: string, body: { reasonCode: string; note?: string }) =>
       api<Booking>(`/driver/bookings/${id}/decline`, { method: 'POST', body }),
-    complete: (id: string) => api<Booking>(`/driver/bookings/${id}/complete`, { method: 'POST' }),
+   complete: (id: string, body: { actualFare: number }) =>
+  api<Booking>(`/driver/bookings/${id}/complete`, {
+    method: 'POST',
+    body
+  }),
     // mock-only testing helper
     devVerify: () => api<DriverProfile>('/dev/driver/verify', { method: 'POST' })
   }

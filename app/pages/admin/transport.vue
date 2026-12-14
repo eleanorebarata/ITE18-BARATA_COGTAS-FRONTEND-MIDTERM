@@ -63,8 +63,73 @@ const editingId = ref<string | null>(null)
 const form = reactive({
   name: '',
   lat: '',
-  lng: ''
+  lng: '',
+  photo: null as string | null
 })
+
+const photoInput = ref<HTMLInputElement | null>(null)
+const photoError = ref('')
+
+async function compressPhoto(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Please select an image file.')
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error('Image must be smaller than 10 MB.')
+  }
+
+  const imageUrl = URL.createObjectURL(file)
+
+  try {
+    const image = new Image()
+
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve()
+      image.onerror = () => reject(new Error('Could not load image.'))
+      image.src = imageUrl
+    })
+
+    const maxSize = 1000
+    const scale = Math.min(
+      1,
+      maxSize / Math.max(image.width, image.height)
+    )
+
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(image.width * scale)
+    canvas.height = Math.round(image.height * scale)
+
+    const ctx = canvas.getContext('2d')
+
+    if (!ctx) {
+      throw new Error('Could not process image.')
+    }
+
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+
+    return canvas.toDataURL('image/jpeg', 0.72)
+  } finally {
+    URL.revokeObjectURL(imageUrl)
+  }
+}
+
+async function handlePhoto(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+
+  photoError.value = ''
+
+  if (!file) return
+
+  try {
+    form.photo = await compressPhoto(file)
+  } catch (error) {
+    photoError.value = error instanceof Error
+      ? error.message
+      : 'Unable to upload photo.'
+  }
+}
 
 const errors = reactive<Record<string, string>>({})
 const banner = ref('')
@@ -75,32 +140,50 @@ const rulesMessage = ref('')
 function resetForm() {
   editingId.value = null
   showForm.value = false
+
   form.name = ''
   form.lat = ''
   form.lng = ''
+  form.photo = null
+
+  photoError.value = ''
+
+  if (photoInput.value) {
+    photoInput.value.value = ''
+  }
+
   Object.keys(errors).forEach(k => delete errors[k])
 }
 
 function startEdit(p: Place) {
   editingId.value = p.id
   showForm.value = true
+
   form.name = p.name
   form.lat = String(p.lat)
   form.lng = String(p.lng)
+  form.photo = p.photo ?? null
+
+  photoError.value = ''
   message.value = ''
   banner.value = ''
+
+  Object.keys(errors).forEach(k => delete errors[k])
 }
+
 
 async function submitPlace() {
   banner.value = ''
   message.value = ''
+  photoError.value = ''
 
   Object.keys(errors).forEach(k => delete errors[k])
 
   const body = {
     name: form.name.trim(),
     lat: Number(form.lat),
-    lng: Number(form.lng)
+    lng: Number(form.lng),
+    photo: form.photo
   }
 
   try {
@@ -113,17 +196,23 @@ async function submitPlace() {
     }
 
     message.value = editing
-      ? 'Pickup point updated successfully.'
-      : 'New pickup point added successfully.'
+      ? 'Pickup point updated.'
+      : 'Pickup point added.'
 
     resetForm()
     await refreshPlaces()
+
   } catch (e) {
     const err = toApiError(e)
-    if (err.fields) Object.assign(errors, err.fields)
+
+    if (err.fields) {
+      Object.assign(errors, err.fields)
+    }
+
     banner.value = err.message
   }
 }
+
 
 async function toggle(p: Place) {
   banner.value = ''
@@ -316,6 +405,55 @@ async function saveRules() {
           </div>
 
         </div>
+        <!-- LOCATION PHOTO UPLOAD -->
+<div class="location-photo-upload">
+
+  <label>Location Photo</label>
+
+  <input
+    ref="photoInput"
+    type="file"
+    accept="image/*"
+    hidden
+    @change="handlePhoto"
+  />
+
+  <button
+    v-if="!form.photo"
+    type="button"
+    class="photo-upload-box"
+    @click="photoInput?.click()"
+  >
+    <span>＋</span>
+    <strong>Add Location Photo</strong>
+    <small>Choose an image from your device (Max 10 MB)</small>
+  </button>
+
+  <div v-else class="photo-preview">
+    <img :src="form.photo" alt="Location preview" />
+
+    <button
+      type="button"
+      class="change-photo"
+      @click="photoInput?.click()"
+    >
+      Change photo
+    </button>
+
+    <button
+      type="button"
+      class="remove-photo"
+      @click="form.photo = null; if (photoInput) photoInput.value = ''"
+    >
+      Remove photo
+    </button>
+  </div>
+
+  <small v-if="photoError" class="field-error">
+    {{ photoError }}
+  </small>
+
+</div>
 
         <div class="form-actions">
           <button
@@ -368,8 +506,16 @@ async function saveRules() {
             </span>
           </div>
 
-          <div class="location-card-content">
-            <h3>{{ p.name }}</h3>
+         <div class="location-card-content">
+
+  <img
+    v-if="p.photo"
+    :src="p.photo"
+    :alt="p.name"
+    class="location-card-photo"
+  />
+
+  <h3>{{ p.name }}</h3>
             <p class="location-description">
               {{ p.description ?? 'Campus pickup and drop-off location.' }}
             </p>
@@ -1357,6 +1503,80 @@ async function saveRules() {
   .primary-button:hover {
     transform: none;
   }
+}
+
+
+.location-photo-upload {
+  margin-bottom: 18px;
+}
+
+.photo-upload-box {
+  min-height: 145px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 20px;
+  margin-top: 8px;
+  border: 2px dashed #b7cbbd;
+  border-radius: 14px;
+  background: #f8fbf9;
+  cursor: pointer;
+  text-align: center;
+}
+
+.photo-upload-box:hover {
+  border-color: #17613d;
+  background: #eff7f1;
+}
+
+.photo-upload-box small {
+  color: #77847b;
+  font-size: 12px;
+}
+
+.photo-preview {
+  position: relative;
+  margin-top: 10px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f1f5f2;
+}
+
+.photo-preview img {
+  display: block;
+  width: 100%;
+  max-height: 230px;
+  object-fit: cover;
+}
+
+.remove-photo {
+  margin: 10px;
+  color: #a52a2a;
+  background: #fff0f0;
+  border: 1px solid #f0cccc;
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+
+.change-photo {
+  margin-top: 10px;
+  color: #17613d;
+  background: #eaf3ed;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+/* LOCATION CARD PHOTO */
+.location-card-photo {
+  display: block;
+  width: 100%;
+  height: 160px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  object-fit: cover;
 }
 
 </style>

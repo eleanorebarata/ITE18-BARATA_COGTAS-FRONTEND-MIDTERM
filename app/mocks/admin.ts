@@ -119,39 +119,76 @@ export function adminPlaces(adminId: string | null) {
 export function addPlace(adminId: string | null, body: any) {
   requireAdmin(adminId)
   checkPlace(body, true)
+
   const name = String(body.name).trim()
-  if (allPlaces().some(p => p.name.toLowerCase() === name.toLowerCase())) throw dup()
-  const place: Place = { id: `p-${Date.now()}`, name, lat: body.lat, lng: body.lng, active: true }
+
+  if (allPlaces().some(p => p.name.toLowerCase() === name.toLowerCase())) {
+    throw dup()
+  }
+
+  const place: Place = {
+    id: `p-${Date.now()}`,
+    name,
+    lat: body.lat,
+    lng: body.lng,
+    active: true,
+    photo: body.photo ?? null
+  }
+
   savePlaces([...allPlaces(), place])
   return place
 }
 
 export function updatePlace(adminId: string | null, id: string, body: any) {
   requireAdmin(adminId)
+
   const list = allPlaces()
   const current = list.find(p => p.id === id)
-  if (!current) throw fail(404, 'NOT_FOUND', 'Pickup point not found.')
+
+  if (!current) {
+    throw fail(404, 'NOT_FOUND', 'Pickup point not found.')
+  }
+
   checkPlace(body, false)
 
   const next: Place = { ...current }
+
   if (body.name !== undefined) next.name = String(body.name).trim()
   if (body.lat !== undefined) next.lat = body.lat
   if (body.lng !== undefined) next.lng = body.lng
   if (body.active !== undefined) next.active = !!body.active
+  if (body.photo !== undefined) next.photo = body.photo
 
   const deactivating = current.active !== false && next.active === false
-  const changed = next.name !== current.name || next.lat !== current.lat || next.lng !== current.lng || deactivating
+
+  const changed =
+    next.name !== current.name ||
+    next.lat !== current.lat ||
+    next.lng !== current.lng ||
+    deactivating
+
   if (changed && inUse(current.name)) {
-    throw fail(409, 'IN_USE', 'This pickup point has pending or accepted bookings. Try again when they are finished.')
+    throw fail(409, 'IN_USE',
+      'This pickup point has pending or accepted bookings. Try again when they are finished.')
   }
-  if (next.name.toLowerCase() !== current.name.toLowerCase()
-    && list.some(p => p.id !== id && p.name.toLowerCase() === next.name.toLowerCase())) throw dup()
+
+  if (
+    next.name.toLowerCase() !== current.name.toLowerCase() &&
+    list.some(p => p.id !== id && p.name.toLowerCase() === next.name.toLowerCase())
+  ) {
+    throw dup()
+  }
+
   if (deactivating && activePlaces().length <= 2) {
-    throw fail(409, 'MIN_PLACES', 'At least 2 active pickup points are needed.')
+    throw fail(409, 'MIN_PLACES',
+      'At least 2 active pickup points are needed.')
   }
-  savePlaces(list.map(p => (p.id === id ? next : p)))
+
+  savePlaces(list.map(p => p.id === id ? next : p))
+
   return next
 }
+
 
 export function saveRules(adminId: string | null, body: any) {
   requireAdmin(adminId)

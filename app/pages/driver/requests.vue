@@ -15,6 +15,7 @@ const loading = ref(true)
 const loadError = ref('')
 const banner = ref('')
 const busyId = ref('')
+const actualFare = ref<Record<string, number | undefined>>({})
 
 const tab = ref<'requests' | 'schedule' | 'history'>('requests')
 
@@ -65,6 +66,62 @@ const history = computed(() =>
   )
 )
 
+const getDayStart = (date: Date) => {
+  const d = new Date(date)
+  d.setHours(0, 0, 0, 0)
+  return d
+}
+
+const getDayEnd = (date: Date) => {
+  const d = getDayStart(date)
+  d.setDate(d.getDate() + 1)
+  return d
+}
+
+const completedRides = computed(() =>
+  bookings.value.filter(b =>
+    b.status === 'Completed' &&
+    b.completedAt &&
+    b.actualFare !== undefined
+  )
+)
+
+const earningsBetween = (start: Date, end: Date) =>
+  completedRides.value
+    .filter(b => {
+      const completed = new Date(b.completedAt!)
+      return completed >= start && completed < end
+    })
+    .reduce((total, b) => total + (b.actualFare ?? 0), 0)
+
+// TODAY'S EARNINGS
+const todayEarnings = computed(() => {
+  const today = getDayStart(new Date())
+  return earningsBetween(today, getDayEnd(today))
+})
+
+// YESTERDAY'S EARNINGS
+const yesterdayEarnings = computed(() => {
+  const yesterday = getDayStart(new Date())
+  yesterday.setDate(yesterday.getDate() - 1)
+
+  return earningsBetween(yesterday, getDayEnd(yesterday))
+})
+
+// THIS WEEK'S EARNINGS
+const weeklyEarnings = computed(() => {
+  const today = getDayStart(new Date())
+  const monday = new Date(today)
+
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7))
+
+  const nextMonday = new Date(monday)
+  nextMonday.setDate(monday.getDate() + 7)
+
+  return earningsBetween(monday, nextMonday)
+})
+
+
 const counts = computed(() => ({
   requests: requests.value.length,
   schedule: schedule.value.length,
@@ -99,12 +156,22 @@ async function accept(id: string) {
 }
 
 async function complete(id: string) {
+  const fare = Number(actualFare.value[id])
+
+  if (!Number.isFinite(fare) || fare <= 0) {
+    banner.value = 'Please enter the actual fare collected.'
+    return
+  }
+
   busyId.value = id
   banner.value = ''
 
   try {
-    await service.complete(id)
-    banner.value = 'Ride marked as completed.'
+    await service.complete(id, { actualFare: fare })
+
+    banner.value = 'Ride completed. Actual fare saved to your earnings.'
+
+    delete actualFare.value[id]
   } catch (e) {
     banner.value = toApiError(e).message
   } finally {
@@ -193,6 +260,9 @@ const when = (iso: string) =>
     </div>
 
     <template v-else-if="profile">
+
+
+
 
       <!-- PLATE VERIFICATION -->
       <p
@@ -369,19 +439,35 @@ const when = (iso: string) =>
             />
 
             <!-- SCHEDULE ACTIONS -->
-            <div
-              v-if="tab === 'schedule'"
-              class="card-actions"
-            >
-              <button
-                type="button"
-                class="btn-primary"
-                :disabled="busyId === b.id"
-                @click="complete(b.id)"
-              >
-                Mark as completed
-              </button>
-            </div>
+          <!-- SCHEDULE ACTIONS -->
+<div
+  v-if="tab === 'schedule'"
+  class="card-actions"
+>
+  <div class="actual-fare-input">
+    <label :for="`fare-${b.id}`">
+      Actual fare collected (₱)
+    </label>
+
+    <input
+      :id="`fare-${b.id}`"
+      v-model.number="actualFare[b.id]"
+      type="number"
+      min="1"
+      step="0.01"
+      placeholder="Enter actual fare"
+    />
+  </div>
+
+  <button
+    type="button"
+    class="btn-primary"
+    :disabled="busyId === b.id"
+    @click="complete(b.id)"
+  >
+    {{ busyId === b.id ? 'Saving...' : 'Mark as completed' }}
+  </button>
+</div>
 
           </article>
         </div>
