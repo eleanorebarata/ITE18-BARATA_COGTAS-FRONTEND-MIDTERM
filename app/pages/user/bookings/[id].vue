@@ -195,7 +195,7 @@ async function resetWarnings() {
     <!-- BACK BUTTON -->
     <NuxtLink to="/user/bookings" class="back-link">
       <span class="back-arrow">←</span>
-      <span>My rides</span>
+       <span>Back</span>
     </NuxtLink>
 
     <!-- PAGE TITLE -->

@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { useProfileService } from '~/services/profile'
 
@@ -24,9 +23,51 @@ const route = useRoute()
 const avatar = useAvatar()
 const profileService = useProfileService()
 
-const initial = computed(() =>
-  (auth.user?.name ?? '?').charAt(0).toUpperCase()
+const campusLogo = '/csu-logo.png'
+
+const isBookingPage = computed(() =>
+  !props.driver &&
+  route.path.replace(/\/$/, '') === '/user/book'
 )
+
+const initials = computed(() =>
+  (auth.user?.name || 'Passenger')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(name => name.charAt(0).toUpperCase())
+    .join('')
+)
+
+let avatarRequest = 0
+
+async function loadAvatar() {
+  const request = ++avatarRequest
+
+  if (props.driver) return
+
+  avatar.value = null
+
+  if (!auth.user) return
+
+  try {
+    const profile = await profileService.get()
+
+    if (request === avatarRequest) {
+      avatar.value = profile.avatar
+    }
+  } catch {
+    // Display initials when no profile photo is available.
+  }
+}
+
+onMounted(loadAvatar)
+
+watch(() => auth.user?.id, loadAvatar)
+
+onBeforeUnmount(() => {
+  avatarRequest++
+})
 
 const within = (path: string, base: string) =>
   path === base || path.startsWith(base + '/')
@@ -34,33 +75,33 @@ const within = (path: string, base: string) =>
 const isActive = (t: Tab) => {
   if (t.query) {
     const currentTab = route.query.tab || 'requests'
-    return route.path === t.to && currentTab === t.query.tab
+
+    return route.path === t.to &&
+      currentTab === t.query.tab
   }
 
   return t.exact
     ? route.path === t.to
-    : [t.to, ...(t.also ?? [])].some(b => within(route.path, b))
+    : [t.to, ...(t.also ?? [])].some(b =>
+        within(route.path, b)
+      )
 }
 
-const accountTab = computed(() =>
-  props.tabs.find(t => ['Account', 'Profile'].includes(t.label))
-)
+const passengerSidebarTabs = computed(() => {
+  const groups = [
+    ['Home'],
+    ['Places', 'Place'],
+    ['Book'],
+    ['Activity'],
+    ['Profile', 'Account']
+  ]
 
-const notificationsTab = computed(() =>
-  props.tabs.find(t => t.label === 'Notifications')
-)
-
-const topTabs = computed(() =>
-  props.tabs.filter(t => !['Account', 'Profile'].includes(t.label))
-)
-
-const profileTo = computed(() =>
-  accountTab.value?.to ?? props.home
-)
-
-const profileActive = computed(() =>
-  accountTab.value ? isActive(accountTab.value) : false
-)
+  return groups
+    .map(labels =>
+      props.tabs.find(t => labels.includes(t.label))
+    )
+    .filter((t): t is Tab => t !== undefined)
+})
 
 function tabTo(t: Tab) {
   if (!t.query) return t.to
@@ -71,29 +112,26 @@ function tabTo(t: Tab) {
   }
 }
 
-const notificationsTo = computed(() =>
-  notificationsTab.value
-    ? tabTo(notificationsTab.value)
-    : '/user/notifications'
-)
-
-async function loadAvatar() {
-  avatar.value = null
-
-  if (!auth.user) return
-
-  try {
-    avatar.value = (await profileService.get()).avatar
-  } catch {
-    // Keep the letter avatar.
+function passengerLabel(t: Tab) {
+  if (['Account', 'Profile'].includes(t.label)) {
+    return 'Profile'
   }
+
+  if (t.label === 'Place') {
+    return 'Places'
+  }
+
+  return t.label
 }
 
-onMounted(loadAvatar)
-watch(() => auth.user?.id, loadAvatar)
-
 async function logout() {
+  if (!props.driver) {
+    avatarRequest++
+    avatar.value = null
+  }
+
   auth.logout()
+
   await navigateTo(props.loginTo)
 }
 </script>
@@ -103,14 +141,24 @@ async function logout() {
     class="shell"
     :class="{
       'is-app': minimal && !driver,
-      'is-driver': driver
+      'is-driver': driver,
+      'passenger-shell': !driver,
+      'is-booking': isBookingPage
     }"
   >
 
-    <!-- DRIVER DESKTOP SIDEBAR -->
-    <aside v-if="driver" class="driver-sidebar">
+    <!-- =====================================
+         EXISTING DRIVER SIDEBAR
+    ====================================== -->
 
-      <NuxtLink :to="home" class="driver-brand">
+    <aside
+      v-if="driver"
+      class="driver-sidebar"
+    >
+      <NuxtLink
+        :to="home"
+        class="driver-brand"
+      >
         <BrandMark />
 
         <span class="brand-text">
@@ -119,26 +167,39 @@ async function logout() {
         </span>
       </NuxtLink>
 
-      <p class="sidebar-label">WORKSPACE</p>
+      <p class="sidebar-label">
+        WORKSPACE
+      </p>
 
-      <nav class="driver-side-nav" aria-label="Driver navigation">
+      <nav
+        class="driver-side-nav"
+        aria-label="Driver navigation"
+      >
         <NuxtLink
           v-for="t in tabs"
           :key="t.label"
           :to="tabTo(t)"
           :class="{ 'is-active': isActive(t) }"
-          :aria-current="isActive(t) ? 'page' : undefined"
+          :aria-current="
+            isActive(t) ? 'page' : undefined
+          "
         >
-          <AppIcon :name="t.icon" :size="20" />
+          <AppIcon
+            :name="t.icon"
+            :size="20"
+          />
+
           <span>{{ t.label }}</span>
         </NuxtLink>
       </nav>
 
-      <!-- DRIVER PROFILE AND LOGOUT -->
       <div class="driver-sidebar-bottom">
 
         <div class="driver-sidebar-profile">
-          <strong>{{ auth.user?.name || 'Test Driver' }}</strong>
+          <strong>
+            {{ auth.user?.name || 'Test Driver' }}
+          </strong>
+
           <span>Driver account</span>
         </div>
 
@@ -147,83 +208,197 @@ async function logout() {
           class="driver-sidebar-logout"
           @click="logout"
         >
-          <AppIcon name="logout" :size="18" />
+          <AppIcon
+            name="logout"
+            :size="18"
+          />
+
           <span>Log out</span>
         </button>
 
       </div>
     </aside>
 
-    <!-- PASSENGER HEADER -->
-    <header v-if="!driver" class="appbar">
+    <!-- =====================================
+         PASSENGER MOBILE HEADER
+         HIDDEN DURING BOOKING
+    ====================================== -->
 
-      <!-- BRAND -->
-      <NuxtLink :to="home" class="brand">
-        <BrandMark />
+    <header
+      v-if="!driver && !isBookingPage"
+      class="appbar passenger-header"
+    >
+      <NuxtLink
+        :to="home"
+        class="brand"
+      >
+        <img
+          :src="campusLogo"
+          class="passenger-campus-logo"
+          alt="Caraga State University logo"
+        />
 
         <span class="brand-text">
           <strong>CSU Mobility</strong>
           <small>Caraga State University</small>
         </span>
       </NuxtLink>
+    </header>
+
+    <!-- =====================================
+         PASSENGER DESKTOP SIDEBAR
+    ====================================== -->
+
+    <aside
+      v-if="!driver"
+      class="passenger-sidebar"
+    >
+
+      <!-- CSU LOGO -->
+
+      <NuxtLink
+        :to="home"
+        class="passenger-brand"
+      >
+        <img
+          :src="campusLogo"
+          class="passenger-campus-logo"
+          alt="Caraga State University logo"
+        />
+
+        <span class="passenger-brand-text">
+          <strong>CSU Mobility</strong>
+          <small>Caraga State University</small>
+        </span>
+      </NuxtLink>
 
       <!-- DESKTOP NAVIGATION -->
-      <nav class="topnav" aria-label="Main">
+
+      <nav
+        class="passenger-side-nav"
+        aria-label="Passenger desktop navigation"
+      >
         <NuxtLink
-          v-for="t in topTabs"
-          :key="t.to"
+          v-for="t in passengerSidebarTabs"
+          :key="t.label"
           :to="tabTo(t)"
           :class="{ 'is-active': isActive(t) }"
+          :aria-current="
+            isActive(t) ? 'page' : undefined
+          "
         >
-          {{ t.label }}
+
+          <!-- BOOKING ICON -->
+
+          <svg
+            v-if="t.label === 'Book'"
+            class="sidebar-book-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect
+              x="3"
+              y="5"
+              width="18"
+              height="16"
+              rx="2"
+            />
+
+            <path d="M16 3v4" />
+            <path d="M8 3v4" />
+            <path d="M3 10h18" />
+          </svg>
+
+          <AppIcon
+            v-else
+            :name="
+              t.label === 'Activity'
+                ? 'history'
+                : t.icon
+            "
+            :size="20"
+          />
+
+          <span>
+            {{ passengerLabel(t) }}
+          </span>
+
         </NuxtLink>
       </nav>
 
-      <!-- SINGLE HEADER ACTIONS: BELL + AVATAR -->
-      <div class="appbar-right">
+      <!-- SIDEBAR FOOTER -->
 
-        <!-- NOTIFICATION BELL -->
-        <NuxtLink
-          :to="notificationsTo"
-          class="desktop-notification-button"
-          aria-label="Notifications"
-          :aria-current="
-            notificationsTab && isActive(notificationsTab)
-              ? 'page'
-              : undefined
-          "
-        >
-          <AppIcon name="bell" :size="25" />
-        </NuxtLink>
+      <div class="passenger-sidebar-bottom">
 
-        <!-- AVATAR ONLY -->
-        <NuxtLink
-          :to="profileTo"
-          class="desktop-profile-avatar"
-          :class="{ 'is-active': profileActive }"
-          aria-label="My account"
+        <!-- LOGOUT -->
+
+        <button
+          type="button"
+          class="passenger-sidebar-logout"
+          @click="logout"
         >
-          <img
-            v-if="avatar"
-            :src="avatar"
-            alt=""
+          <AppIcon
+            name="logout"
+            :size="19"
           />
 
-          <span v-else>
-            {{ initial }}
+          <span>Log out</span>
+        </button>
+
+        <div class="sidebar-divider"></div>
+
+        <!-- PASSENGER PROFILE -->
+
+        <div class="sidebar-account">
+
+          <span
+            class="sidebar-initials"
+            :class="{ 'has-photo': !!avatar }"
+          >
+            <img
+              v-if="avatar"
+              :src="avatar"
+              class="sidebar-profile-photo"
+              alt="Your profile picture"
+            />
+
+            <template v-else>
+              {{ initials }}
+            </template>
           </span>
-        </NuxtLink>
 
+          <div class="sidebar-account-text">
+            <strong>
+              {{ auth.user?.name || 'Passenger' }}
+            </strong>
+
+            <small>Passenger account</small>
+          </div>
+
+        </div>
       </div>
+    </aside>
 
-    </header>
+    <!-- =====================================
+         MAIN CONTENT
+    ====================================== -->
 
-    <!-- PAGE CONTENT -->
     <div class="content">
       <slot />
     </div>
 
-    <!-- DRIVER MOBILE BOTTOM NAVIGATION -->
+    <!-- =====================================
+         EXISTING DRIVER MOBILE NAVIGATION
+    ====================================== -->
+
     <nav
       v-if="driver"
       class="tabbar driver-tabbar"
@@ -234,51 +409,82 @@ async function logout() {
         :key="t.label"
         :to="tabTo(t)"
         :class="{ 'is-active': isActive(t) }"
-        :aria-current="isActive(t) ? 'page' : undefined"
+        :aria-current="
+          isActive(t) ? 'page' : undefined
+        "
       >
         <span class="tab-ico">
-          <AppIcon :name="t.icon" :size="21" />
+          <AppIcon
+            :name="t.icon"
+            :size="21"
+          />
         </span>
 
-        <span class="tab-label">{{ t.label }}</span>
+        <span class="tab-label">
+          {{ t.label }}
+        </span>
       </NuxtLink>
     </nav>
 
-    <!-- PASSENGER MOBILE BOTTOM NAVIGATION -->
+    <!-- =====================================
+         PASSENGER MOBILE NAVIGATION
+         HIDDEN DURING BOOKING
+    ====================================== -->
+
     <nav
-      v-if="!driver"
+      v-if="!driver && !isBookingPage"
       class="tabbar passenger-tabbar"
       aria-label="Passenger navigation"
     >
       <NuxtLink
-        v-for="t in tabs"
+        v-for="t in passengerSidebarTabs"
         :key="t.label"
         :to="tabTo(t)"
         :class="{
           'is-active': isActive(t),
           'tab-book': t.label === 'Book'
         }"
-        :aria-current="isActive(t) ? 'page' : undefined"
-        :aria-label="t.label"
+        :aria-current="
+          isActive(t) ? 'page' : undefined
+        "
+        :aria-label="passengerLabel(t)"
       >
+
+        <!-- FLOATING BOOK BUTTON -->
+
         <template v-if="t.label === 'Book'">
+
           <span class="book-floating-icon">
             <span class="book-plus"></span>
           </span>
 
-          <span class="tab-label">Book</span>
+          <span class="tab-label">
+            Book
+          </span>
+
         </template>
 
+        <!-- OTHER NAVIGATION ITEMS -->
+
         <template v-else>
+
           <span class="tab-ico">
             <AppIcon
-              :name="t.label === 'Activity' ? 'history' : t.icon"
+              :name="
+                t.label === 'Activity'
+                  ? 'history'
+                  : t.icon
+              "
               :size="22"
             />
           </span>
 
-          <span class="tab-label">{{ t.label }}</span>
+          <span class="tab-label">
+            {{ passengerLabel(t) }}
+          </span>
+
         </template>
+
       </NuxtLink>
     </nav>
 
@@ -288,208 +494,726 @@ async function logout() {
 <style scoped>
 
 /* =========================================
-   PASSENGER HEADER
+   PASSENGER SHELL
 ========================================= */
 
-.appbar-right {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin-left: auto;
-  flex-shrink: 0;
+.shell.passenger-shell {
+  --sidebar-width: 220px;
+  --sidebar-green: #17613d;
+  --sidebar-gold: #f2ce65;
+
+  display: block !important;
+
+  width: 100% !important;
+  max-width: none !important;
+
+  height: auto !important;
+  min-height: 100dvh;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  overflow: visible !important;
+  transform: none !important;
+
+  background: #f5f7f4;
+
+  box-sizing: border-box;
 }
 
-/* NOTIFICATION BELL */
-
-.desktop-notification-button {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  color: #ffffff !important;
-  background: transparent;
-  border-radius: 50%;
-
-  text-decoration: none;
-  flex-shrink: 0;
-
-  transition: background 0.2s ease;
+.passenger-sidebar {
+  display: none;
 }
 
-.desktop-notification-button :deep(svg) {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
-  fill: none !important;
-  stroke-width: 2.2px !important;
-  opacity: 1 !important;
-}
+/* =========================================
+   ORIGINAL CSU CAMPUS LOGO
+========================================= */
 
-.desktop-notification-button:hover {
-  background: rgba(255, 255, 255, 0.14);
-}
+.passenger-campus-logo {
+  display: block !important;
 
-/* CIRCULAR AVATAR */
+  width: 36px;
+  height: 44px;
+  min-width: 36px;
 
-.desktop-profile-avatar {
-  width: 46px;
-  height: 46px;
-  min-width: 46px;
+  object-fit: contain;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: transparent !important;
 
-  overflow: hidden;
+  border: none !important;
+  border-radius: 0 !important;
 
-  border: 2px solid #ffffff;
-  border-radius: 50%;
+  padding: 0 !important;
 
-  background: transparent;
-  color: #ffffff !important;
-
-  font-size: 19px;
-  font-weight: 600;
-
-  text-decoration: none;
   flex-shrink: 0;
 
-  transition: background 0.2s ease;
-}
-
-.desktop-profile-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-}
-
-.desktop-profile-avatar span {
-  color: #ffffff !important;
-}
-
-.desktop-profile-avatar:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.desktop-profile-avatar.is-active {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+  box-shadow: none !important;
 }
 
 /* =========================================
    MOBILE HEADER
-   Same two elements; no duplicate markup.
 ========================================= */
 
-@media (max-width: 768px) {
+.passenger-shell > .passenger-header {
+  position: relative !important;
 
-  .appbar {
-    display: flex;
-    align-items: center;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+
+  display: flex !important;
+
+  align-items: center !important;
+  justify-content: flex-start !important;
+
+  width: 100% !important;
+  max-width: none !important;
+
+  margin: 0 !important;
+
+  box-sizing: border-box;
+
+  z-index: 40;
+}
+
+.passenger-header .brand {
+  display: flex !important;
+
+  align-items: center;
+
+  min-width: 0;
+
+  text-decoration: none;
+}
+
+/* =========================================
+   DESKTOP AND TABLET
+========================================= */
+
+@media (min-width: 768px) {
+
+  /* HIDE MOBILE HEADER */
+
+  .passenger-shell > .passenger-header {
+    display: none !important;
   }
 
-  .appbar .brand {
-    flex: 1;
+  /* FIXED FULL-HEIGHT GREEN SIDEBAR */
+
+  .passenger-shell > .passenger-sidebar {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    width: var(--sidebar-width) !important;
+
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+
+    margin: 0 !important;
+    padding: 22px 20px 20px !important;
+
+    background: var(--sidebar-green) !important;
+
+    color: #ffffff;
+
+    border: none !important;
+    border-radius: 0 !important;
+
+    transform: none !important;
+    transition: none !important;
+
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    box-sizing: border-box;
+
+    overflow: hidden !important;
+
+    z-index: 1000;
+  }
+
+  /* SIDEBAR BRAND */
+
+  .passenger-brand {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    width: 100%;
+
+    min-width: 0;
+
+    margin: 0 0 25px;
+    padding: 0;
+
+    color: #ffffff;
+
+    text-decoration: none;
+
+    flex-shrink: 0;
+  }
+
+  .passenger-brand .passenger-campus-logo {
+    width: 36px !important;
+    height: 44px !important;
+    min-width: 36px !important;
+  }
+
+  .passenger-brand-text {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+
     min-width: 0;
   }
 
-  .appbar-right {
+  .passenger-brand-text strong {
+    color: #ffffff;
+
+    font-size: 15px;
+    font-weight: 750;
+
+    line-height: 1.2;
+
+    letter-spacing: -0.4px;
+
+    white-space: nowrap;
+  }
+
+  .passenger-brand-text small {
+    color: #dbe9df;
+
+    font-size: 10px;
+    font-weight: 400;
+
+    line-height: 1.3;
+
+    white-space: nowrap;
+  }
+
+  /* SIDEBAR NAVIGATION */
+
+  .passenger-side-nav {
     display: flex !important;
+    flex-direction: column !important;
+
+    gap: 5px;
+
+    flex: 1 1 auto;
+
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    scrollbar-width: thin;
+  }
+
+  .passenger-side-nav > a {
+    display: flex !important;
+
+    align-items: center !important;
+
+    gap: 12px;
+
+    width: 100%;
+
+    min-height: 39px !important;
+
+    padding: 9px 12px !important;
+
+    color: #f1f7f3 !important;
+
+    background: transparent !important;
+
+    border: none !important;
+    border-radius: 10px !important;
+
+    font-size: 13px !important;
+    font-weight: 500 !important;
+
+    line-height: 1.4;
+
+    white-space: nowrap;
+
+    text-decoration: none;
+
+    box-sizing: border-box;
+
+    flex-shrink: 0;
+
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .passenger-side-nav > a :deep(svg),
+  .sidebar-book-icon {
+    display: block !important;
+
+    width: 19px !important;
+    height: 19px !important;
+    min-width: 19px !important;
+
+    color: inherit !important;
+
+    stroke: currentColor !important;
+
+    flex-shrink: 0;
+  }
+
+  .sidebar-book-icon {
+    fill: none !important;
+  }
+
+  .passenger-side-nav > a:hover {
+    background:
+      rgba(255, 255, 255, 0.09) !important;
+  }
+
+  .passenger-side-nav > a.is-active {
+    color: #ffffff !important;
+
+    background:
+      rgba(255, 255, 255, 0.16) !important;
+
+    font-weight: 650 !important;
+  }
+
+  /* SIDEBAR FOOTER */
+
+  .passenger-sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+
+    gap: 15px;
+
+    width: 100%;
+
+    margin-top: auto;
+
+    padding-top: 16px;
+
+    flex-shrink: 0;
+  }
+
+  .passenger-sidebar-logout {
+    display: flex !important;
+
     align-items: center;
+    justify-content: flex-start;
+
+    gap: 12px;
+
+    width: 100%;
+
+    min-height: 38px !important;
+
+    padding: 8px 10px !important;
+
+    color: #ffffff !important;
+
+    background: transparent !important;
+
+    border: none !important;
+    border-radius: 8px !important;
+
+    font-family: inherit;
+
+    font-size: 13px !important;
+    font-weight: 500 !important;
+
+    box-shadow: none !important;
+
+    cursor: pointer;
+  }
+
+  .passenger-sidebar-logout :deep(svg) {
+    width: 19px;
+    height: 19px;
+
+    color: inherit;
+
+    stroke: currentColor;
+
+    flex-shrink: 0;
+  }
+
+  .passenger-sidebar-logout:hover {
+    background:
+      rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .sidebar-divider {
+    width: 100%;
+    height: 1px;
+
+    background:
+      rgba(255, 255, 255, 0.18);
+  }
+
+  /* PASSENGER ACCOUNT */
+
+  .sidebar-account {
+    display: flex;
+
+    align-items: center;
+
     gap: 10px;
-    margin-left: auto;
+
+    min-width: 0;
   }
 
-  .desktop-notification-button {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
+  .sidebar-initials {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+
+    background: var(--sidebar-gold);
+
+    color: #174e32;
+
+    border-radius: 50%;
+
+    font-size: 12px;
+    font-weight: 750;
+
+    flex-shrink: 0;
+
+    overflow: hidden;
+
+    box-sizing: border-box;
   }
 
-  .desktop-profile-avatar {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
+  /* DYNAMIC PROFILE PICTURE */
+
+  .sidebar-initials.has-photo {
+    background: transparent;
+
+    border:
+      2px solid rgba(255, 255, 255, 0.65);
+  }
+
+  .sidebar-profile-photo {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    border-radius: 50%;
+  }
+
+  .sidebar-account-text {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+
+    min-width: 0;
+  }
+
+  .sidebar-account-text strong {
+    color: #ffffff;
+
+    font-size: 12px;
+    font-weight: 650;
+
+    line-height: 1.4;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sidebar-account-text small {
+    color: #dbe9df;
+
+    font-size: 11px;
+
+    line-height: 1.4;
+  }
+
+  /* KEYBOARD ACCESSIBILITY */
+
+  .passenger-brand:focus-visible,
+  .passenger-side-nav > a:focus-visible,
+  .passenger-sidebar-logout:focus-visible {
+    outline: 2px solid var(--sidebar-gold);
+    outline-offset: -2px;
+  }
+
+  /* MAIN CONTENT */
+
+  .passenger-shell > .content {
+    display: block !important;
+
+    width: calc(
+      100% - var(--sidebar-width)
+    ) !important;
+
+    max-width: none !important;
+    min-width: 0 !important;
+
+    min-height: 100dvh;
+
+    margin:
+      0 0 0 var(--sidebar-width) !important;
+
+    padding: 0 !important;
+
+    overflow: visible !important;
+
+    box-sizing: border-box;
+  }
+
+  .passenger-shell > .passenger-tabbar {
+    display: none !important;
+  }
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (768px <= width < 1024px) {
+
+  .shell.passenger-shell {
+    --sidebar-width: 190px;
+  }
+
+  .passenger-shell > .passenger-sidebar {
+    padding: 20px 12px 16px !important;
+  }
+
+  .passenger-brand {
+    gap: 8px;
+  }
+
+  .passenger-brand .passenger-campus-logo {
+    width: 30px !important;
+    height: 38px !important;
+    min-width: 30px !important;
+  }
+
+  .passenger-brand-text strong {
+    font-size: 14px;
+  }
+
+  .passenger-brand-text small {
+    font-size: 9px;
+  }
+
+  .passenger-side-nav > a {
+    min-height: 43px !important;
+
+    padding: 10px !important;
+  }
+}
+
+/* =========================================
+   SHORT DESKTOP SCREENS
+========================================= */
+
+@media (min-width: 768px) and (max-height: 550px) {
+
+  .passenger-shell > .passenger-sidebar {
+    padding-top: 14px !important;
+    padding-bottom: 12px !important;
+  }
+
+  .passenger-brand {
+    margin-bottom: 14px;
+  }
+
+  .passenger-side-nav {
+    gap: 3px;
+  }
+
+  .passenger-side-nav > a {
+    min-height: 34px !important;
+
+    padding: 6px 10px !important;
+  }
+
+  .passenger-sidebar-bottom {
+    gap: 8px;
+
+    padding-top: 8px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (width < 768px) {
+
+  .passenger-shell > .passenger-header {
+    display: flex !important;
+
+    position: relative !important;
+
+    top: auto !important;
+
+    min-height: 64px;
+
+    padding: 12px 18px !important;
+  }
+
+  .passenger-header .brand {
+    gap: 10px;
+
+    flex: 1;
+
+    min-width: 0;
+  }
+
+  .passenger-header .brand .passenger-campus-logo {
+    width: 34px !important;
+    height: 40px !important;
+    min-width: 34px !important;
+
+    object-fit: contain;
+
+    flex-shrink: 0;
+  }
+
+  .passenger-header .brand-text {
+    min-width: 0;
+  }
+
+  .passenger-header .brand-text strong {
     font-size: 16px;
   }
 
-  /* =========================================
-     PASSENGER BOTTOM NAVIGATION
-  ========================================= */
+  .passenger-header .brand-text small {
+    font-size: 11px;
+  }
+
+  .passenger-shell > .passenger-sidebar {
+    display: none !important;
+  }
+
+  .passenger-shell > .content {
+    width: 100% !important;
+
+    margin: 0 !important;
+
+    padding-bottom: 110px !important;
+  }
+
+  /* FLOATING MOBILE NAVIGATION */
 
   .passenger-tabbar {
     position: fixed !important;
+
     left: 12px !important;
     right: 12px !important;
-    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+
+    bottom: max(
+      12px,
+      env(safe-area-inset-bottom)
+    ) !important;
 
     height: 76px !important;
+
     padding: 7px 8px 8px !important;
 
     display: grid !important;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    grid-template-columns:
+      repeat(5, minmax(0, 1fr));
+
     align-items: end;
 
     background: #ffffff !important;
-    border: 1px solid rgba(23, 97, 61, 0.08);
+
+    border:
+      1px solid rgba(23, 97, 61, 0.08);
+
     border-radius: 28px !important;
 
-    box-shadow: 0 8px 30px rgba(20, 55, 38, 0.12) !important;
+    box-shadow:
+      0 8px 30px
+      rgba(20, 55, 38, 0.12) !important;
 
     z-index: 1000;
+
     overflow: visible !important;
   }
 
   .passenger-tabbar > a {
     position: relative;
-    min-width: 0;
-    height: 100%;
 
     display: flex !important;
     flex-direction: column;
+
     align-items: center;
     justify-content: flex-end;
 
     gap: 3px;
+
+    min-width: 0;
+    height: 100%;
+
     padding: 0 2px 2px;
 
     color: #68736d;
-    text-decoration: none;
+
     font-size: 12px;
     font-weight: 500;
+
+    text-decoration: none;
+
     white-space: nowrap;
     overflow: visible;
   }
 
-  /* NORMAL ICONS */
-
   .passenger-tabbar .tab-ico {
-    width: 38px;
-    height: 34px;
-
     display: flex;
+
     align-items: center;
     justify-content: center;
 
-    border-radius: 22px;
-    color: #68736d;
+    width: 38px;
+    height: 34px;
 
-    transition: background 0.2s ease, color 0.2s ease;
+    border-radius: 22px;
+
+    color: #68736d;
   }
 
-  /* ACTIVE NAVIGATION */
-
-  .passenger-tabbar > a.is-active:not(.tab-book) .tab-ico {
+  .passenger-tabbar
+  > a.is-active:not(.tab-book) .tab-ico {
     background: #17613d;
+
     color: #ffffff;
   }
 
-  .passenger-tabbar > a.is-active:not(.tab-book) {
+  .passenger-tabbar
+  > a.is-active:not(.tab-book) {
     color: #17613d;
+
     font-weight: 700;
   }
 
@@ -497,30 +1221,34 @@ async function logout() {
     line-height: 16px;
   }
 
-  /* CENTER BOOK BUTTON */
+  /* FLOATING BOOK BUTTON */
 
   .passenger-tabbar > a.tab-book {
     position: relative;
+
     justify-content: flex-end;
-    gap: 3px;
+
     overflow: visible;
-    color: #68736d;
   }
 
   .book-floating-icon {
     position: absolute;
-    left: 50%;
+
     top: -26px;
+    left: 50%;
+
     transform: translateX(-50%);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
 
     width: 68px;
     height: 68px;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
     background: #17613d;
+
     border: 5px solid #ffffff;
     border-radius: 50%;
 
@@ -531,11 +1259,11 @@ async function logout() {
     transition: transform 0.2s ease;
   }
 
-  /* WHITE PLUS SIGN */
-
   .book-plus {
     position: relative;
+
     display: block;
+
     width: 25px;
     height: 25px;
   }
@@ -543,15 +1271,20 @@ async function logout() {
   .book-plus::before,
   .book-plus::after {
     content: "";
+
     position: absolute;
+
     display: block;
+
     background: #ffffff;
+
     border-radius: 2px;
   }
 
   .book-plus::before {
     width: 25px;
     height: 3px;
+
     top: 11px;
     left: 0;
   }
@@ -559,23 +1292,71 @@ async function logout() {
   .book-plus::after {
     width: 3px;
     height: 25px;
+
     top: 0;
     left: 11px;
   }
 
-  .passenger-tabbar > a.tab-book:active .book-floating-icon {
-    transform: translateX(-50%) scale(0.94);
-  }
-
-  /* PAGE CONTENT CLEARANCE */
-
-  .is-app .content {
-    padding-bottom: 110px;
+  .passenger-tabbar
+  > a.tab-book:active .book-floating-icon {
+    transform:
+      translateX(-50%) scale(0.94);
   }
 }
 
 /* =========================================
-   DRIVER MOBILE BOTTOM NAVIGATION
+   MOBILE BOOKING MODE
+========================================= */
+
+@media (width < 768px) {
+
+  /*
+    Hide the original CSU Mobility header.
+
+    The booking page has its own green
+    Back to activity header.
+  */
+
+  .shell.passenger-shell.is-booking
+  > .passenger-header {
+    display: none !important;
+  }
+
+  /*
+    Hide the floating bottom navigation
+    throughout all three booking steps.
+  */
+
+  .shell.passenger-shell.is-booking
+  > .passenger-tabbar {
+    display: none !important;
+  }
+
+  /*
+    Remove the bottom space previously
+    reserved for the floating navigation.
+  */
+
+  .shell.passenger-shell.is-booking
+  > .content {
+    display: block !important;
+
+    width: 100% !important;
+    max-width: none !important;
+
+    min-height: 100dvh;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    overflow: visible !important;
+
+    box-sizing: border-box;
+  }
+}
+
+/* =========================================
+   EXISTING DRIVER MOBILE STYLES
 ========================================= */
 
 .driver-tabbar {
@@ -590,13 +1371,19 @@ async function logout() {
 
   .shell.is-driver .driver-tabbar {
     position: fixed !important;
+
     display: flex !important;
+
     visibility: visible !important;
     opacity: 1 !important;
 
     left: 12px !important;
     right: 12px !important;
-    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+
+    bottom: max(
+      12px,
+      env(safe-area-inset-bottom)
+    ) !important;
 
     width: auto !important;
     height: 76px !important;
@@ -607,23 +1394,25 @@ async function logout() {
     padding: 7px 5px !important;
 
     background: #ffffff !important;
+
     border: 1px solid #e2e9e4;
     border-radius: 22px;
 
-    box-shadow: 0 8px 28px rgba(25, 60, 40, 0.12);
+    box-shadow:
+      0 8px 28px rgba(25, 60, 40, 0.12);
 
     z-index: 9999 !important;
   }
 
-  /* INDIVIDUAL NAVIGATION ITEMS */
-
   .shell.is-driver .driver-tabbar > a {
     flex: 1;
+
     min-width: 0;
     height: 100%;
 
     display: flex !important;
     flex-direction: column;
+
     align-items: center;
     justify-content: center;
 
@@ -633,37 +1422,39 @@ async function logout() {
     color: #78847c !important;
 
     text-decoration: none;
+
     font-size: 11px;
     font-weight: 600;
 
     border-radius: 12px;
+
     box-shadow: none !important;
   }
-
-  /* ICON CONTAINER */
 
   .shell.is-driver .driver-tabbar .tab-ico {
     width: 38px;
     height: 34px;
 
     display: flex;
+
     align-items: center;
     justify-content: center;
 
     color: #78847c !important;
     background: transparent !important;
+
     border-radius: 20px;
   }
-
-  /* ACTIVE ICON */
 
   .shell.is-driver .driver-tabbar > a.is-active {
     background: transparent !important;
     color: #17613d !important;
+
     font-weight: 700;
   }
 
-  .shell.is-driver .driver-tabbar > a.is-active .tab-ico {
+  .shell.is-driver
+  .driver-tabbar > a.is-active .tab-ico {
     background: #e8f2eb !important;
     color: #17613d !important;
   }
@@ -672,12 +1463,9 @@ async function logout() {
     line-height: 15px;
   }
 
-  /* CONTENT CLEARANCE */
-
   .shell.is-driver .content {
     margin-left: 0 !important;
     padding-bottom: 115px !important;
   }
 }
-
 </style>

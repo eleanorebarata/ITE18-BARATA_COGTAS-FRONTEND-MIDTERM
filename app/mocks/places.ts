@@ -58,15 +58,15 @@ function isExcludedPlace(place: Place): boolean {
 const seedRules: FareRule[] = [
   {
     transport: 'Tricycle',
-    baseFare: 10,
-    perKm: 8,
+    baseFare: 15,
+    perKm: 5,
     range: 5
   },
   {
     transport: 'Bao-bao',
-    baseFare: 8,
-    perKm: 8,
-    range: 3
+    baseFare: 15,
+    perKm: 5,
+    range: 5
   }
 ]
 

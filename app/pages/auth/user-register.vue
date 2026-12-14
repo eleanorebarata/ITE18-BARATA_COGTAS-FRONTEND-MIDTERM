@@ -62,7 +62,6 @@ async function submit() {
   <main style="max-width: 420px">
         <AuthBrand />
     <NuxtLink to="/auth/user-login" class="back">&larr; Back to login</NuxtLink>
-    <p class="eyebrow">Join CSU Mobility</p>
     <h1>Create account</h1>
     <AuthTabs :tabs="regTabs" />
 
