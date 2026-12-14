@@ -63,8 +63,6 @@ async function calculateFare() {
 }
 
 watch([from, to], calculateFare)
-
-const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
 </script>
 
 <template>
@@ -76,51 +74,31 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
         ← Back to Account
       </NuxtLink>
 
-      <span class="eyebrow">DRIVER PORTAL</span>
-      <h1>Routes & Fares</h1>
-      <p>
-        Check campus pickup points and estimated transportation
-        fares before accepting your next trip.
-      </p>
-    </header>
-
-    <!-- WELCOME BANNER -->
-    <section class="hero">
-      <div class="hero-content">
-        <span class="hero-tag">CSU MOBILITY</span>
-        <h2>Know your route.<br>Know your fare.</h2>
-        <p>
-          Everything you need to know about campus
-          locations and transportation rates.
-        </p>
-      </div>
-
-      <div class="hero-art" aria-hidden="true">
-        <div class="hero-circle">
-          🚐
+      <section class="hero">
+        <div class="hero-content">
+          <span class="hero-tag">CSU MOBILITY · DRIVER PORTAL</span>
+          <h1>Routes and Fares</h1>
+          <p>
+            View campus pickup locations and check estimated
+            transportation fares for your trips.
+          </p>
         </div>
-        <span class="hero-decoration">📍</span>
-      </div>
-    </section>
+      </section>
+    </header>
 
     <!-- FARE CALCULATOR -->
     <section class="section">
       <div class="section-heading">
-        <div>
-          <span class="eyebrow">TRIP INFORMATION</span>
-          <h2>Fare calculator</h2>
-          <p>Calculate an estimated fare between locations.</p>
-        </div>
-        <span class="heading-icon">📍</span>
+        <span class="eyebrow">TRIP INFORMATION</span>
+        <h2>Fare Calculator</h2>
+        <p>Calculate an estimated fare between two locations.</p>
       </div>
 
       <div class="calculator-card">
+
         <div class="location-fields">
           <div class="field">
-            <label for="pickup">
-              <span class="pickup-dot"></span>
-              PICKUP LOCATION
-            </label>
+            <label for="pickup">PICKUP LOCATION</label>
 
             <select id="pickup" v-model="from">
               <option value="">Choose pickup point</option>
@@ -136,10 +114,7 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
           </div>
 
           <div class="field">
-            <label for="destination">
-              <span class="destination-dot"></span>
-              DESTINATION
-            </label>
+            <label for="destination">DESTINATION</label>
 
             <select id="destination" v-model="to">
               <option value="">Choose destination</option>
@@ -155,10 +130,9 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
           </div>
         </div>
 
-        <div class="calculator-note">
-          <span>ⓘ</span>
+        <p class="calculator-note">
           Select two different locations to view estimated fares.
-        </div>
+        </p>
 
         <p v-if="placesLoading" class="info-message">
           Loading pickup locations...
@@ -177,7 +151,7 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
           <div class="results-heading">
             <div>
               <span class="eyebrow">YOUR ESTIMATE</span>
-              <h3>Available transport fares</h3>
+              <h3>Available Transportation Fares</h3>
             </div>
             <span class="available-badge">Calculated</span>
           </div>
@@ -188,10 +162,6 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
               :key="fare.transport"
               class="result-card"
             >
-              <div class="result-icon">
-                {{ fare.transport === 'Tricycle' ? '🛺' : '🚐' }}
-              </div>
-
               <span class="result-name">{{ fare.transport }}</span>
               <span class="result-label">Estimated fare</span>
 
@@ -200,7 +170,6 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
               </strong>
 
               <div class="result-time">
-                <span>◷</span>
                 Approximately {{ fare.minutes }} minutes
               </div>
             </article>
@@ -212,21 +181,16 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
             the displayed range.
           </p>
         </div>
+
       </div>
     </section>
 
     <!-- PICKUP POINTS -->
     <section class="section">
       <div class="section-heading">
-        <div>
-          <span class="eyebrow">CAMPUS LOCATIONS</span>
-          <h2>Pickup points</h2>
-          <p>Available pickup locations around CSU.</p>
-        </div>
-
-        <span class="count-badge">
-          {{ places?.length ?? 0 }} Locations
-        </span>
+        <span class="eyebrow">CAMPUS LOCATIONS</span>
+        <h2>Pickup Points</h2>
+        <p>Available pickup locations around CSU.</p>
       </div>
 
       <div v-if="placesLoading" class="empty-state">
@@ -243,32 +207,25 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
           :key="place.id"
           class="pickup-card"
         >
-          <div class="pickup-icon">
-            {{ pickupIcons[index % pickupIcons.length] }}
-          </div>
+          <span class="pickup-number">
+            LOCATION {{ String(index + 1).padStart(2, '0') }}
+          </span>
 
-          <div class="pickup-info">
-            <span class="pickup-number">
-              LOCATION {{ String(index + 1).padStart(2, '0') }}
-            </span>
-            <h3>{{ place.name }}</h3>
-            <p>{{ place.description || 'CSU pickup location' }}</p>
-          </div>
+          <h3>{{ place.name }}</h3>
 
-          <span class="pickup-arrow">↗</span>
+          <p>
+            {{ place.description || 'CSU pickup location' }}
+          </p>
         </article>
       </div>
     </section>
 
-    <!-- FARE RULES -->
+    <!-- TRANSPORTATION FARE RULES -->
     <section class="section">
       <div class="section-heading">
-        <div>
-          <span class="eyebrow">TRANSPORT RATES</span>
-          <h2>Transportation fares</h2>
-          <p>Review the current fare rules.</p>
-        </div>
-        <span class="heading-icon">💰</span>
+        <span class="eyebrow">TRANSPORT RATES</span>
+        <h2>Transportation Fares</h2>
+        <p>Review the current transportation fare rules.</p>
       </div>
 
       <div v-if="rulesLoading" class="empty-state">
@@ -285,16 +242,8 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
           :key="rule.transport"
           class="transport-card"
         >
-          <div class="transport-header">
-            <div class="transport-icon">
-              {{ rule.transport === 'Tricycle' ? '🛺' : '🚐' }}
-            </div>
-
-            <div>
-              <span class="transport-label">TRANSPORT TYPE</span>
-              <h3>{{ rule.transport }}</h3>
-            </div>
-          </div>
+          <span class="transport-label">TRANSPORT TYPE</span>
+          <h3>{{ rule.transport }}</h3>
 
           <div class="starting-fare">
             <span>Starting fare</span>
@@ -311,209 +260,144 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
             <strong>Up to ₱{{ rule.range }}</strong>
           </div>
 
-          <div class="transport-footer">
-            <span>✓</span>
+          <p class="transport-footer">
             Official CSU Mobility fare rules
-          </div>
+          </p>
         </article>
       </div>
 
       <div class="fare-notice">
-        <span class="notice-icon">💡</span>
-        <div>
-          <strong>Important fare information</strong>
-          <p>
-            The displayed fares are estimates. The final fare
-            should be agreed upon with the passenger.
-          </p>
-        </div>
+        <strong>Important Fare Information</strong>
+        <p>
+          Displayed fares are estimates. The final fare
+          should be agreed upon with the passenger.
+        </p>
       </div>
     </section>
 
     <!-- FOOTER -->
     <footer class="page-footer">
-      <span>CSU MOBILITY</span>
+      <strong>CSU MOBILITY</strong>
       <p>Driver Portal · Routes and Fares</p>
     </footer>
 
   </main>
 </template>
 
+
 <style scoped>
 .driver-routes {
   width: 100%;
-  max-width: 1150px;
+  max-width: 1250px;
   margin: 0 auto;
-  padding: 28px 24px 45px;
-  box-sizing: border-box;
+  padding: 30px 28px 50px;
   color: #26372d;
+  box-sizing: border-box;
 }
 
 .driver-routes * {
   box-sizing: border-box;
 }
 
+/* PAGE HEADER */
+
 .page-heading {
-  margin-bottom: 24px;
+  margin-bottom: 32px;
 }
 
 .back-link {
-  display: inline-block;
+  display: inline-flex;
   margin-bottom: 20px;
-  color: #17643d;
-  text-decoration: none;
+  color: #17613d;
   font-size: 14px;
   font-weight: 700;
+  text-decoration: none;
 }
 
 .back-link:hover {
   text-decoration: underline;
 }
 
-.eyebrow {
-  display: block;
-  color: #23804b;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-}
-
-.page-heading h1 {
-  margin: 7px 0;
-  font-size: clamp(27px, 4vw, 34px);
-  color: #24372a;
-}
-
-.page-heading > p {
-  margin: 0;
-  color: #77847a;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-/* HERO */
+/* GREEN HERO */
 
 .hero {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 240px;
-  padding: 35px 40px;
-  overflow: hidden;
-  border-radius: 19px;
-  background: linear-gradient(120deg, #124c30, #287c4c);
+  padding: 42px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #17613d, #10472e);
   color: white;
+  box-shadow: 0 8px 24px rgba(23, 97, 61, .12);
 }
 
 .hero-content {
-  position: relative;
-  z-index: 2;
-  max-width: 570px;
+  max-width: 650px;
 }
 
 .hero-tag {
-  color: #c6e5d0;
+  color: #c9e5d3;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.5px;
 }
 
-.hero h2 {
-  margin: 15px 0 10px;
+.hero h1 {
+  margin: 13px 0;
   color: white;
-  font-size: clamp(29px, 4vw, 40px);
-  line-height: 1.15;
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 800;
 }
 
 .hero p {
-  max-width: 450px;
+  margin: 0;
   color: #e1eee5;
   font-size: 14px;
   line-height: 1.7;
 }
 
-.hero-art {
-  position: absolute;
-  right: 55px;
-  display: grid;
-  place-items: center;
-  width: 190px;
-  height: 190px;
-  border-radius: 50%;
-  background: #ffffff17;
-}
-
-.hero-circle {
-  display: grid;
-  place-items: center;
-  width: 130px;
-  height: 130px;
-  border: 1px solid #ffffff55;
-  border-radius: 50%;
-  background: #ffffff17;
-  font-size: 60px;
-}
-
-.hero-decoration {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  font-size: 25px;
-}
-
 /* SECTIONS */
 
 .section {
-  margin-top: 40px;
+  margin-top: 38px;
 }
 
 .section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 17px;
+  margin-bottom: 18px;
+}
+
+.eyebrow {
+  color: #17613d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
 }
 
 .section-heading h2 {
-  margin: 6px 0;
-  color: #26372d;
+  margin: 7px 0;
+  color: #20392b;
   font-size: 23px;
+  font-weight: 800;
 }
 
 .section-heading p {
   margin: 0;
   color: #7b877e;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
-.heading-icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 45px;
-  height: 45px;
-  border-radius: 12px;
-  background: #eaf4ec;
-  font-size: 22px;
-}
-
-/* CALCULATOR */
+/* FARE CALCULATOR */
 
 .calculator-card {
-  padding: 25px;
-  border: 1px solid #e4eae4;
-  border-radius: 16px;
+  padding: 28px;
+  border: 1px solid #e3ebe4;
+  border-radius: 18px;
   background: white;
-  box-shadow: 0 5px 20px #193d270a;
+  box-shadow: 0 5px 20px rgba(25, 60, 40, .05);
 }
 
 .location-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 20px;
 }
 
 .field {
@@ -521,68 +405,43 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
 }
 
 .field label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: block;
   margin-bottom: 10px;
-  color: #536359;
+  color: #526358;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: .7px;
 }
 
-.pickup-dot,
-.destination-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-
-.pickup-dot {
-  background: #25804a;
-}
-
-.destination-dot {
-  background: #df9a3c;
-}
-
 .field select {
-  display: block;
   width: 100%;
-  min-width: 0;
-  min-height: 50px;
-  padding: 0 13px;
-  border: 1px solid #dce5dd;
-  border-radius: 9px;
-  background: #fafcfb;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid #dce6de;
+  border-radius: 10px;
+  background: #f9fbf9;
   color: #34453a;
   font: inherit;
   font-size: 14px;
-  outline: none;
 }
 
 .field select:focus {
-  border-color: #23804b;
-  box-shadow: 0 0 0 3px #23804b19;
+  outline: 2px solid #17613d;
+  outline-offset: 2px;
 }
 
 .calculator-note {
-  margin-top: 19px;
-  padding-top: 15px;
-  border-top: 1px solid #edf0ed;
-  color: #78857c;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #edf1ed;
+  color: #7b877e;
   font-size: 12px;
 }
 
-.calculator-note span {
-  color: #23804b;
-  font-weight: 800;
-}
-
-/* RESULTS */
+/* FARE RESULTS */
 
 .results {
-  margin-top: 25px;
+  margin-top: 28px;
 }
 
 .results-heading {
@@ -590,21 +449,21 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 15px;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .results-heading h3 {
-  margin: 5px 0;
+  margin: 6px 0;
   font-size: 19px;
+  color: #26372d;
 }
 
-.available-badge,
-.count-badge {
-  padding: 7px 12px;
+.available-badge {
+  padding: 8px 13px;
   border-radius: 20px;
   background: #e6f3e9;
-  color: #17643d;
+  color: #17613d;
   font-size: 11px;
   font-weight: 800;
 }
@@ -612,24 +471,21 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
 .results-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 13px;
+  gap: 16px;
 }
 
 .result-card {
-  padding: 20px;
-  border: 1px solid #e1eae2;
-  border-radius: 13px;
-  background: #ffffff;
-}
-
-.result-icon {
-  margin-bottom: 9px;
-  font-size: 27px;
+  padding: 24px;
+  border: 1px solid #e0eae2;
+  border-radius: 15px;
+  background: #f8faf8;
 }
 
 .result-name {
   display: block;
-  margin-bottom: 15px;
+  margin-bottom: 18px;
+  color: #17613d;
+  font-size: 19px;
   font-weight: 800;
 }
 
@@ -640,24 +496,25 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
 
 .result-price {
   display: block;
-  margin: 7px 0 15px;
-  color: #17643d;
-  font-size: 25px;
+  margin: 9px 0 16px;
+  color: #17613d;
+  font-size: 27px;
+  font-weight: 800;
   overflow-wrap: anywhere;
 }
 
 .result-time {
-  padding-top: 12px;
-  border-top: 1px solid #edf0ed;
+  padding-top: 13px;
+  border-top: 1px solid #e5ebe6;
   color: #78857c;
   font-size: 12px;
 }
 
 .fare-disclaimer {
-  margin-top: 13px;
+  margin-top: 16px;
   color: #7b877e;
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 /* PICKUP POINTS */
@@ -665,121 +522,81 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
 .pickup-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 13px;
+  gap: 17px;
 }
 
 .pickup-card {
-  display: flex;
-  align-items: center;
-  gap: 13px;
   min-width: 0;
-  padding: 16px;
-  border: 1px solid #e5ebe5;
-  border-radius: 13px;
+  padding: 23px;
+  border: 1px solid #e3eae3;
+  border-radius: 15px;
   background: white;
-  transition: transform .2s, border-color .2s;
+  transition: border-color .2s, box-shadow .2s;
 }
 
 .pickup-card:hover {
-  transform: translateY(-2px);
-  border-color: #a9cdb3;
-}
-
-.pickup-icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 11px;
-  background: #eaf4ec;
-  font-size: 23px;
-}
-
-.pickup-info {
-  flex: 1;
-  min-width: 0;
+  border-color: #9bc6a8;
+  box-shadow: 0 7px 20px rgba(23, 97, 61, .07);
 }
 
 .pickup-number {
-  color: #849187;
-  font-size: 9px;
+  color: #17613d;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 1px;
 }
 
-.pickup-info h3 {
-  margin: 5px 0;
-  font-size: 14px;
+.pickup-card h3 {
+  margin: 12px 0 7px;
+  color: #26372d;
+  font-size: 17px;
   overflow-wrap: anywhere;
 }
 
-.pickup-info p {
+.pickup-card p {
   margin: 0;
   color: #839087;
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.7;
 }
 
-.pickup-arrow {
-  color: #568466;
-  font-size: 19px;
-}
-
-/* TRANSPORT FARE CARDS */
+/* TRANSPORTATION FARES */
 
 .transport-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 15px;
+  gap: 17px;
 }
 
 .transport-card {
   min-width: 0;
-  padding: 21px;
-  border: 1px solid #e3eae3;
-  border-radius: 15px;
+  padding: 25px;
+  border: 1px solid #e1eae2;
+  border-radius: 16px;
   background: white;
-  box-shadow: 0 4px 15px #193d2708;
-}
-
-.transport-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: 17px;
-  border-bottom: 1px solid #edf0ed;
-}
-
-.transport-icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 53px;
-  height: 53px;
-  border-radius: 13px;
-  background: #eaf4ec;
-  font-size: 27px;
+  box-shadow: 0 5px 18px rgba(25, 60, 40, .04);
 }
 
 .transport-label {
-  color: #87938a;
-  font-size: 9px;
+  color: #17613d;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 1px;
 }
 
-.transport-header h3 {
-  margin: 5px 0 0;
-  font-size: 19px;
+.transport-card h3 {
+  margin: 10px 0 18px;
+  color: #26372d;
+  font-size: 21px;
 }
 
 .starting-fare {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   padding: 19px 0;
+  border-top: 1px solid #edf0ed;
 }
 
 .starting-fare span,
@@ -789,15 +606,16 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
 }
 
 .starting-fare strong {
-  color: #17643d;
+  color: #17613d;
   font-size: 27px;
+  font-weight: 800;
 }
 
 .fare-detail {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 0;
+  gap: 12px;
+  padding: 14px 0;
   border-top: 1px solid #edf0ed;
 }
 
@@ -807,53 +625,41 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
 }
 
 .transport-footer {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 12px;
-  padding-top: 13px;
+  margin: 12px 0 0;
+  padding-top: 14px;
   border-top: 1px solid #edf0ed;
   color: #7b897e;
-  font-size: 10px;
+  font-size: 11px;
 }
 
-.transport-footer span {
-  color: #23804b;
-  font-weight: 900;
-}
-
-/* NOTICE AND MESSAGES */
+/* IMPORTANT FARE NOTICE */
 
 .fare-notice {
-  display: flex;
-  gap: 12px;
-  margin-top: 17px;
-  padding: 17px;
-  border: 1px solid #eee5c7;
-  border-radius: 12px;
-  background: #fffdf3;
-}
-
-.notice-icon {
-  font-size: 22px;
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid #dce9df;
+  border-radius: 13px;
+  background: #f2f7f3;
 }
 
 .fare-notice strong {
-  color: #665c2b;
+  color: #17613d;
   font-size: 13px;
 }
 
 .fare-notice p {
-  margin: 5px 0 0;
-  color: #81784c;
+  margin: 8px 0 0;
+  color: #78857c;
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
+
+/* MESSAGES */
 
 .error-message {
   margin-top: 14px;
-  padding: 12px;
-  border-radius: 9px;
+  padding: 13px;
+  border-radius: 10px;
   background: #fff0ee;
   color: #a32c24;
   font-size: 13px;
@@ -861,8 +667,8 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
 
 .info-message,
 .empty-state {
-  padding: 15px;
-  border-radius: 10px;
+  padding: 17px;
+  border-radius: 12px;
   background: #edf5ef;
   color: #247247;
   font-size: 13px;
@@ -871,16 +677,15 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
 /* FOOTER */
 
 .page-footer {
-  margin-top: 45px;
-  padding-top: 20px;
-  border-top: 1px solid #e5ebe5;
+  margin-top: 48px;
+  padding-top: 22px;
+  border-top: 1px solid #e3eae3;
   text-align: center;
 }
 
-.page-footer > span {
-  color: #17643d;
+.page-footer strong {
+  color: #17613d;
   font-size: 11px;
-  font-weight: 900;
   letter-spacing: 2px;
 }
 
@@ -890,34 +695,28 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
   font-size: 11px;
 }
 
-/* MOBILE */
+/* TABLET AND MOBILE */
 
-@media (max-width: 650px) {
+@media (max-width: 767px) {
   .driver-routes {
-    padding: 20px 15px 35px;
+    padding: 20px 16px 35px;
   }
 
   .hero {
-    min-height: 220px;
-    padding: 25px 20px;
+    padding: 29px 23px;
+    border-radius: 15px;
   }
 
-  .hero h2 {
-    font-size: 30px;
+  .hero h1 {
+    font-size: 28px;
   }
 
   .hero p {
-    max-width: 240px;
-    font-size: 12px;
-  }
-
-  .hero-art {
-    right: -75px;
-    opacity: .35;
+    font-size: 13px;
   }
 
   .section {
-    margin-top: 32px;
+    margin-top: 30px;
   }
 
   .section-heading h2 {
@@ -926,11 +725,11 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
 
   .location-fields {
     grid-template-columns: 1fr;
-    gap: 15px;
+    gap: 16px;
   }
 
   .calculator-card {
-    padding: 17px;
+    padding: 19px;
   }
 
   .pickup-grid {
@@ -939,27 +738,29 @@ const pickupIcons = ['🏫', '🏢', '📚', '🍽️', '🚌']
 
   .results-heading {
     align-items: flex-start;
-    flex-direction: column;
+  }
+
+  .transport-card {
+    padding: 20px;
   }
 }
 
 @media (max-width: 380px) {
   .driver-routes {
-    padding-left: 11px;
-    padding-right: 11px;
+    padding-left: 12px;
+    padding-right: 12px;
   }
 
   .hero {
-    padding: 22px 16px;
+    padding: 24px 18px;
   }
 
-  .hero h2 {
-    font-size: 27px;
+  .calculator-card {
+    padding: 15px;
   }
 
-  .calculator-card,
-  .transport-card {
-    padding: 14px;
+  .result-price {
+    font-size: 23px;
   }
 }
 </style>

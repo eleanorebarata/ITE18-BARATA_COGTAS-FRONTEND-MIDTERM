@@ -19,7 +19,32 @@ const fileInput = ref<HTMLInputElement>()
 const pending = ref<string | null | undefined>(undefined)
 
 const initial = computed(() => (auth.user?.name ?? '?').charAt(0).toUpperCase())
-const preview = computed(() => (pending.value === undefined ? avatar.value : pending.value))
+const preview = computed(() => pending.value === undefined ? avatar.value : pending.value)
+
+async function resizeToDataUrl(file: File): Promise<string> {
+  const image = await createImageBitmap(file)
+
+  try {
+    const maxSize = 512
+    const scale = Math.min(1, maxSize / Math.max(image.width, image.height))
+
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(image.width * scale)
+    canvas.height = Math.round(image.height * scale)
+
+    const context = canvas.getContext('2d')
+
+    if (!context) {
+      throw new Error('Could not process this picture.')
+    }
+
+    context.drawImage(image, 0, 0, canvas.width, canvas.height)
+
+    return canvas.toDataURL('image/jpeg', 0.8)
+  } finally {
+    image.close()
+  }
+}
 
 onMounted(async () => {
   try {
@@ -67,6 +92,7 @@ async function onFile(e: Event) {
   }
   try {
     pending.value = await resizeToDataUrl(file)
+
   } catch (err: any) {
     errors.avatar = err?.message ?? 'Could not read this picture.'
   }

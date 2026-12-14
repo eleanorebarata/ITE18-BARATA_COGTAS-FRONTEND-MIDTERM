@@ -65,10 +65,10 @@ function targetLabel(type: string) {
   <main class="reports-page">
 
     <!-- HEADER -->
-    <header class="page-header">
-      <NuxtLink to="/driver/account" class="back-link">
-        ← Back to Account
-      </NuxtLink>
+  <header class="page-header">
+  <NuxtLink to="/driver/account" class="routes-back">
+    ← Back
+  </NuxtLink>
 
       <span class="eyebrow">DRIVER PORTAL</span>
       <h1>My Reports</h1>
