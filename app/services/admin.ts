@@ -24,10 +24,25 @@ export function useAdminService() {
       api(`/admin/cancellations/${id}/excuse`, { method: 'POST', body }),
 
     places: () => api<Place[]>('/admin/places'),
-    addPlace: (body: { name: string; lat: number; lng: number }) =>
-      api<Place>('/admin/places', { method: 'POST', body }),
-    updatePlace: (id: string, body: Partial<{ name: string; lat: number; lng: number; active: boolean }>) =>
-      api<Place>(`/admin/places/${id}`, { method: 'PATCH', body }),
+  addPlace: (body: {
+  name: string
+  lat: number
+  lng: number
+  photo?: string | null
+}) =>
+  api<Place>('/admin/places', { method: 'POST', body }),
+
+updatePlace: (
+  id: string,
+  body: Partial<{
+    name: string
+    lat: number
+    lng: number
+    active: boolean
+    photo: string | null
+  }>
+) =>
+  api<Place>(`/admin/places/${id}`, { method: 'PATCH', body }),
     fareRules: () => api<FareRule[]>('/fare-rules'),
     saveFareRules: (body: FareRule[]) => api<FareRule[]>('/admin/fare-rules', { method: 'PUT', body })
   }

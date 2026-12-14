@@ -202,17 +202,42 @@ export function driverDecline(id: string, userId: string | null, body: any) {
   return { ...b, serverNow: new Date().toISOString() }
 }
 
-export function driverComplete(id: string, userId: string | null) {
+export function driverComplete(
+  id: string,
+  userId: string | null,
+  body: any
+) {
   driverProfile(userId)
+
   const list = load()
   const b = list.find(x => x.id === id)
-  if (!b) throw fail(404, 'NOT_FOUND', 'Booking not found.')
+
+  if (!b) {
+    throw fail(404, 'NOT_FOUND', 'Booking not found.')
+  }
+
   if (b.status !== 'Accepted' || b.driver?.id !== userId) {
     throw fail(409, 'NOT_ACCEPTED', 'This ride cannot be marked as completed.')
   }
+
+  const actualFare = Number(body?.actualFare)
+
+  if (!Number.isFinite(actualFare) || actualFare <= 0) {
+    throw fail(422, 'VALIDATION', 'Enter a valid actual fare.', {
+      actualFare: 'Fare must be greater than zero.'
+    })
+  }
+
+  b.actualFare = actualFare
+  b.completedAt = new Date().toISOString()
   b.status = 'Completed'
+
   save(list)
-  return { ...b, serverNow: new Date().toISOString() }
+
+  return {
+    ...b,
+    serverNow: new Date().toISOString()
+  }
 }
 
 // ----- Used by reviews, reports, and the admin cancellation review -----

@@ -24,6 +24,8 @@ export interface Booking {
   paidAmount?: number
   paidVia?: string
   paidRef?: string
+  actualFare?: number
+  completedAt?: string | null
 }
 
 export interface CancelPayload {
@@ -53,6 +55,7 @@ export interface Place {
   active?: boolean
   description?: string
   address?: string
+  photo?: string | null
 }
 
 export interface FareOption {

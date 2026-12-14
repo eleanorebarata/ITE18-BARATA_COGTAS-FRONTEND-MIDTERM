@@ -15,6 +15,7 @@ const loading = ref(true)
 const loadError = ref('')
 const banner = ref('')
 const busyId = ref('')
+const actualFare = ref<Record<string, number | undefined>>({})
 
 const tab = ref<'requests' | 'schedule' | 'history'>('requests')
 
@@ -65,6 +66,7 @@ const history = computed(() =>
   )
 )
 
+
 const counts = computed(() => ({
   requests: requests.value.length,
   schedule: schedule.value.length,
@@ -89,7 +91,8 @@ async function accept(id: string) {
 
   try {
     await service.accept(id)
-    banner.value = 'Request accepted. It is now in your Schedule.'
+       banner.value = 'Request accepted. It is now in your Schedule.'
+    tab.value = 'schedule'
   } catch (e) {
     banner.value = toApiError(e).message
   } finally {
@@ -99,12 +102,22 @@ async function accept(id: string) {
 }
 
 async function complete(id: string) {
+  const fare = Number(actualFare.value[id])
+
+  if (!Number.isFinite(fare) || fare <= 0) {
+    banner.value = 'Please enter the actual fare collected.'
+    return
+  }
+
   busyId.value = id
   banner.value = ''
 
   try {
-    await service.complete(id)
-    banner.value = 'Ride marked as completed.'
+    await service.complete(id, { actualFare: fare })
+
+    banner.value = 'Ride completed. Actual fare saved to your earnings.'
+
+    delete actualFare.value[id]
   } catch (e) {
     banner.value = toApiError(e).message
   } finally {
@@ -193,6 +206,9 @@ const when = (iso: string) =>
     </div>
 
     <template v-else-if="profile">
+
+
+
 
       <!-- PLATE VERIFICATION -->
       <p
@@ -369,28 +385,45 @@ const when = (iso: string) =>
             />
 
             <!-- SCHEDULE ACTIONS -->
-            <div
-              v-if="tab === 'schedule'"
-              class="card-actions"
-            >
-              <button
-                type="button"
-                class="btn-primary"
-                :disabled="busyId === b.id"
-                @click="complete(b.id)"
-              >
-                Mark as completed
-              </button>
-            </div>
+          <!-- SCHEDULE ACTIONS -->
+<div
+  v-if="tab === 'schedule'"
+  class="card-actions"
+>
+  <div class="actual-fare-input">
+    <label :for="`fare-${b.id}`">
+      Actual fare collected (₱)
+    </label>
+
+    <input
+      :id="`fare-${b.id}`"
+      v-model.number="actualFare[b.id]"
+      type="number"
+      min="1"
+      step="0.01"
+      placeholder="Enter actual fare"
+    />
+  </div>
+
+  <button
+    type="button"
+    class="btn-primary"
+    :disabled="busyId === b.id"
+    @click="complete(b.id)"
+  >
+    {{ busyId === b.id ? 'Saving...' : 'Mark as completed' }}
+  </button>
+</div>
 
           </article>
         </div>
       </section>
 
-      <!-- DRIVER LOCATION SHARING -->
-      <DriverLocationShare
-        :has-active-ride="schedule.length > 0"
-      />
+     <!-- DRIVER LOCATION SHARING -->
+<DriverLocationShare
+  v-if="tab === 'schedule' && schedule.length > 0"
+  :has-active-ride="schedule.length > 0"
+/>
 
       <!-- DEVELOPMENT TOOLS -->
       <section

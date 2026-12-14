@@ -1190,3 +1190,45 @@ body:has(.shell.is-driver) {
     padding: 17px 15px 115px !important;
   }
 }
+
+
+/* DRIVER EARNINGS */
+.driver-earnings-card {
+  padding: 20px;
+  border-radius: 18px;
+  margin-bottom: 20px;
+}
+
+.earnings-period {
+  background: #f5f8f5;
+  border: 1px solid #e3ebe5;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 12px 0;
+}
+
+.earnings-period.today {
+  background: #17613d;
+  color: white;
+}
+
+.earnings-period p {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.earnings-period h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 5px 0;
+}
+
+.earnings-period small {
+  font-size: 12px;
+  opacity: .8;
+}
+
+.earnings-period.today h2,
+.earnings-period.today p {
+  color: white;
+}
