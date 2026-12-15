@@ -224,10 +224,11 @@ async function logout() {
          HIDDEN DURING BOOKING
     ====================================== -->
 
-    <header
-      v-if="!driver && !isBookingPage"
-      class="appbar passenger-header"
-    >
+   <header
+  v-if="!isBookingPage"
+  class="appbar passenger-header"
+  :class="{ 'driver-mobile-header': driver }"
+>
       <NuxtLink
         :to="home"
         class="brand"
@@ -1467,4 +1468,68 @@ async function logout() {
     padding-bottom: 115px !important;
   }
 }
+
+/* DRIVER MOBILE HEADER */
+
+.shell.is-driver > .driver-mobile-header {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .shell.is-driver > .driver-mobile-header {
+    display: flex !important;
+    position: relative !important;
+    inset: auto !important;
+
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 64px;
+
+    margin: 0 !important;
+    padding: 12px 18px !important;
+
+    background: linear-gradient(110deg, #17613d, #124b35);
+    color: #ffffff;
+
+    box-sizing: border-box;
+    flex-shrink: 0;
+    z-index: 40;
+  }
+
+  .driver-mobile-header .brand {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .driver-mobile-header .passenger-campus-logo {
+    width: 34px !important;
+    height: 40px !important;
+    min-width: 34px !important;
+    object-fit: contain;
+  }
+
+  .driver-mobile-header .brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .driver-mobile-header .brand-text strong {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .driver-mobile-header .brand-text small {
+    color: #dbe9df;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+}
+
 </style>
