@@ -16,7 +16,7 @@ export function requireAdmin(userId: string | null) {
 const strip = (u: MockUser) => ({
   id: u.id, name: u.name, email: u.email, role: u.role, status: u.status,
   contact: u.contact, plateNumber: u.plateNumber, vehicleType: u.vehicleType,
-  plateVerified: u.plateVerified, statusReason: u.statusReason
+   plateVerified: u.plateVerified, plateProof: u.plateProof, statusReason: u.statusReason
 })
 
 function setOverride(id: string, patch: Partial<MockUser>) {
