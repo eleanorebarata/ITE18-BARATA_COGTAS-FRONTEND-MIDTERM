@@ -25,6 +25,9 @@ export function registerDriver(body: any) {
   if (!/^09\d{9}$/.test(contact)) fields.contact = 'Use an 11-digit number starting with 09'
   if (!isValidPlate(plate)) fields.plateNumber = 'Use 5 to 10 letters, numbers, spaces, or dashes'
   if (vehicleType !== 'Tricycle' && vehicleType !== 'Bao-bao') fields.vehicleType = 'Choose a vehicle type'
+    const plateProof = String(body?.plateProof ?? '')
+  if (!plateProof.startsWith('data:image/')) fields.plateProof = 'Upload a clear photo of your plate'
+  else if (plateProof.length > 900_000) fields.plateProof = 'This photo is too large. Choose a smaller one.'
   if (password.length < 8) fields.password = 'Password must be at least 8 characters'
   if (Object.keys(fields).length) throw fail(422, 'VALIDATION', 'Check the highlighted fields.', fields)
 
@@ -46,7 +49,8 @@ export function registerDriver(body: any) {
     contact,
     plateNumber: plate,
     vehicleType,
-    plateVerified: false
+    plateVerified: false,
+    plateProof
   }
   write(KEY, [...stored(), user])
   return { message: 'Registration received. An administrator will check your plate number.' }

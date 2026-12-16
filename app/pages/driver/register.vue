@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { z } from 'zod'
 import { useDriverService } from '~/services/driver'
+import { fitToDataUrl } from '~/utils/image'
 
 const service = useDriverService()
 
@@ -16,6 +17,29 @@ const errors = reactive<Record<string, string>>({})
 const banner = ref('')
 const done = ref('')
 const loading = ref(false)
+
+const plateProof = ref('')
+const plateInput = ref<HTMLInputElement | null>(null)
+
+function removePlatePhoto() {
+  plateProof.value = ''
+  if (plateInput.value) plateInput.value.value = ''
+}
+
+async function onPlatePhoto(ev: Event) {
+  const file = (ev.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  delete errors.plateProof
+  if (!file.type.startsWith('image/')) {
+    errors.plateProof = 'Choose an image file.'
+    return
+  }
+  try {
+    plateProof.value = await fitToDataUrl(file, 900)
+  } catch (e) {
+    errors.plateProof = (e as Error).message
+  }
+}
 
 const fields = [
   { key: 'name', label: 'Full name', type: 'text', auto: 'name' },
@@ -48,6 +72,11 @@ async function submit() {
     return
   }
 
+    if (!plateProof.value) {
+    errors.plateProof = 'Upload a clear photo of your plate'
+    return
+  }
+
   loading.value = true
   try {
     const res = await service.register({
@@ -55,6 +84,7 @@ async function submit() {
       email: form.email!.trim(),
       contact: form.contact!.trim(),
       plateNumber: form.plateNumber,
+      plateProof: plateProof.value,
       vehicleType: form.vehicleType!,
       password: form.password!
     })
@@ -105,6 +135,27 @@ async function submit() {
           </select>
           <small v-if="errors.vehicleType" style="color: #9b1c1c">{{ errors.vehicleType }}</small>
         </div>
+        <div>
+          <label for="plateProof">Photo of your plate or OR/CR <span aria-hidden="true" style="color: #9b1c1c">*</span></label>
+          <small style="display: block; color: #5b6b61; margin-bottom: 8px">
+            The admin compares this photo with the plate number you typed.
+          </small>
+
+          <input id="plateProof" ref="plateInput" class="photo-input" type="file" accept="image/*"
+                 :aria-invalid="!!errors.plateProof" @change="onPlatePhoto" />
+
+          <label v-if="!plateProof" for="plateProof" class="photo-drop">
+            <span class="photo-plus" aria-hidden="true"></span>
+            <span>Add a photo</span>
+          </label>
+
+          <div v-else class="photo-preview">
+            <img :src="plateProof" alt="Your plate photo" />
+            <button type="button" class="photo-remove" aria-label="Remove photo" @click="removePlatePhoto">&times;</button>
+          </div>
+
+          <small v-if="errors.plateProof" style="color: #9b1c1c">{{ errors.plateProof }}</small>
+        </div>
 
         <button type="submit" class="btn-primary full" :disabled="loading">
           {{ loading ? 'Sending...' : 'Register' }}
@@ -113,3 +164,84 @@ async function submit() {
     </template>
   </main>
 </template>
+<style scoped>
+.photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+.photo-drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 64px;
+  border: 2px dashed #86a794;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #166534;
+  font-weight: 700;
+  cursor: pointer;
+}
+.photo-drop:hover {
+  background: #fff;
+}
+.photo-plus {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #166534;
+}
+.photo-plus::before,
+.photo-plus::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: #fff;
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+}
+.photo-plus::before {
+  width: 12px;
+  height: 2.5px;
+}
+.photo-plus::after {
+  width: 2.5px;
+  height: 12px;
+}
+.photo-input:focus-visible + .photo-drop {
+  outline: 3px solid #166534;
+  outline-offset: 2px;
+}
+.photo-preview {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+.photo-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 180px;
+  border-radius: 12px;
+}
+.photo-remove {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #9b1c1c;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+</style>

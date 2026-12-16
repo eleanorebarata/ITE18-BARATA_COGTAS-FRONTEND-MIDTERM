@@ -331,9 +331,16 @@ function initials(name: string) {
             <small>PLATE NUMBER</small>
             <strong>{{ u.plateNumber || 'No plate recorded' }}</strong>
 
-            <span :class="u.plateVerified ? 'verified' : 'unverified'">
+                      <span :class="u.plateVerified ? 'verified' : 'unverified'">
               {{ u.plateVerified ? 'Verified' : 'Not verified' }}
             </span>
+
+            <details v-if="u.plateProof">
+              <summary>View plate photo</summary>
+              <img :src="u.plateProof" :alt="`Plate photo of ${u.name}`"
+                   style="margin-top: 8px; max-width: 100%; border-radius: 10px" />
+            </details>
+            <small v-else>No photo uploaded</small>
           </div>
         </div>
 

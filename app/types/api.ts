@@ -97,6 +97,7 @@ export interface DriverRegisterPayload {
   plateNumber: string
   vehicleType: string
   password: string
+  plateProof: string
 }
 
 export interface AdminUser {
@@ -109,6 +110,7 @@ export interface AdminUser {
   plateNumber?: string
   vehicleType?: string
   plateVerified?: boolean
+  plateProof?: string
   statusReason?: string
 }
 
