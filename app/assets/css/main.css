@@ -1232,3 +1232,11 @@ body:has(.shell.is-driver) {
 .earnings-period.today p {
   color: white;
 }
+
+/* Long auth forms (driver register) scroll inside the card on short screens */
+.auth-card > main {
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
