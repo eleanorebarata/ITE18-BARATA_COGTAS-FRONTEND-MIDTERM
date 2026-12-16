@@ -9,13 +9,13 @@ const auth = useAuthStore()
 const authService = useAuthService()
 
 const tabs = [
-  { to: '/auth/user-login', label: 'Passenger' },
-  { to: '/auth/driver-login', label: 'Driver' }
+  { to: '/login', label: 'Passenger' },
+  { to: '/driver/login', label: 'Driver' }
 ]
 
 const copy = {
-  passenger: { sub: 'Welcome back, Passenger!', label: 'Email', ph: 'Enter your email', create: '/auth/user-register' },
-  driver: { sub: 'For approved CSU Mobility drivers.', label: 'Email', ph: 'Enter your email', create: '/auth/driver-register' },
+  passenger: { sub: 'Welcome back, Passenger!', label: 'Email', ph: 'Enter your email', create: '/register' },
+  driver: { sub: 'For approved CSU Mobility drivers.', label: 'Email', ph: 'Enter your email', create: '/driver/register' },
   admin: { sub: 'Passengers and administrators log in here.', label: 'Email', ph: 'Enter your email', create: '' }
 } as const
 

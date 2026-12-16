@@ -5,8 +5,8 @@ import { useAuthService } from '~/services/auth'
 const service = useAuthService()
 
 const regTabs = [
-  { to: '/auth/user-register', label: 'Passenger' },
-  { to: '/auth/driver-register', label: 'Driver' }
+  { to: '/register', label: 'Passenger' },
+  { to: '/driver/register', label: 'Driver' }
 ]
 
 const form = reactive<Record<string, string>>({ name: '', email: '', contact: '', password: '' })
@@ -61,13 +61,13 @@ async function submit() {
 <template>
   <main style="max-width: 420px">
         <AuthBrand />
-    <NuxtLink to="/auth/user-login" class="back">&larr; Back to login</NuxtLink>
+    <NuxtLink to="/login" class="back">&larr; Back to login</NuxtLink>
     <h1>Create account</h1>
     <AuthTabs :tabs="regTabs" />
 
     <div v-if="done" role="status" style="background: #e6f2ea; padding: 16px; border-radius: 10px">
       <p style="margin-top: 0">{{ done }}</p>
-      <NuxtLink to="/auth/user-login">Go to login</NuxtLink>
+      <NuxtLink to="/login">Go to login</NuxtLink>
     </div>
 
     <template v-else>

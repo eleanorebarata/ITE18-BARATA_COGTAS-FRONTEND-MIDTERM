@@ -27,7 +27,7 @@ const tabs = [
   <AppShell
     :tabs="tabs"
     home="/user/home"
-    login-to="/auth/user-login"
+    login-to="/login"
     minimal
   >
     <slot />

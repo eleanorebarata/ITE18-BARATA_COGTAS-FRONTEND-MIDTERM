@@ -5,8 +5,8 @@ import { useDriverService } from '~/services/driver'
 const service = useDriverService()
 
 const regTabs = [
-  { to: '/auth/user-register', label: 'Passenger' },
-  { to: '/auth/driver-register', label: 'Driver' }
+  { to: '/register', label: 'Passenger' },
+  { to: '/driver/register', label: 'Driver' }
 ]
 
 const form = reactive<Record<string, string>>({
@@ -72,14 +72,14 @@ async function submit() {
 <template>
   <main style="max-width: 420px">
         <AuthBrand />
-    <NuxtLink to="/auth/driver-login" class="back">&larr; Back to login</NuxtLink>
+    <NuxtLink to="/driver/login" class="back">&larr; Back to login</NuxtLink>
     <p class="eyebrow">Join CSU Mobility</p>
     <h1>Create account</h1>
     <AuthTabs :tabs="regTabs" />
 
     <div v-if="done" role="status" style="background: #e6f2ea; padding: 16px; border-radius: 10px">
       <p style="margin-top: 0">{{ done }}</p>
-      <NuxtLink to="/auth/driver-login">Go to driver login</NuxtLink>
+      <NuxtLink to="/driver/login">Go to driver login</NuxtLink>
     </div>
 
     <template v-else>

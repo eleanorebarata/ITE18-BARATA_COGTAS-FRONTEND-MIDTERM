@@ -10,8 +10,11 @@ useHead({
   titleTemplate: t => (t ? `${t} | CSU Mobility` : 'CSU Mobility')
 })
 
+const AUTH_PAGES = ['/login', '/register', '/driver/login', '/driver/register', '/admin/login']
+
 const layoutName = computed(() => {
   const p = route.path
+  if (AUTH_PAGES.includes(p)) return 'auth'
   if (p.startsWith('/admin')) return 'admin'
   if (p.startsWith('/driver')) return 'driver'
   const signedIn = auth.isLoggedIn && auth.status !== 'suspended'

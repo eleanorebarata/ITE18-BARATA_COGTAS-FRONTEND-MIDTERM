@@ -1,5 +1,13 @@
 export default defineNuxtConfig({
-  routeRules: { '/': { redirect: '/auth/user-login' } },
+  routeRules: {
+    '/': { redirect: '/login' },
+    // Old addresses still work
+    '/auth/user-register': { redirect: { to: '/register', statusCode: 301 } },
+    '/auth/user-login': { redirect: { to: '/login', statusCode: 301 } },
+    '/auth/driver-register': { redirect: { to: '/driver/register', statusCode: 301 } },
+    '/auth/driver-login': { redirect: { to: '/driver/login', statusCode: 301 } },
+    '/auth/admin-login': { redirect: { to: '/admin/login', statusCode: 301 } }
+  },
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   modules: ['@pinia/nuxt'],
