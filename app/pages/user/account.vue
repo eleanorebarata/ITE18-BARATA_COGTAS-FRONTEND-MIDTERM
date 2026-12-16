@@ -19,6 +19,11 @@ async function logout() {
         <span class="grow">My reports<span class="meta" style="display: block; font-weight: 400">Reports you sent about drivers</span></span>
         <AppIcon name="chevron" :size="18" class="chev" />
       </NuxtLink>
+      <NuxtLink to="/user/ratings" class="row">
+        <span class="ico-circle" aria-hidden="true" style="font-size: 20px">★</span>
+        <span class="grow">My ratings<span class="meta" style="display: block; font-weight: 400">Ratings you gave your drivers</span></span>
+        <AppIcon name="chevron" :size="18" class="chev" />
+      </NuxtLink>
       <NuxtLink to="/routes" class="row">
         <span class="ico-circle"><AppIcon name="tag" :size="20" /></span>
         <span class="grow">Routes and fares<span class="meta" style="display: block; font-weight: 400">Check an estimated fare</span></span>
