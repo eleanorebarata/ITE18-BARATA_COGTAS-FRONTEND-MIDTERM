@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import type { Booking, Standing } from '~/types/api'
 import { useBookingService } from '~/services/bookings'
@@ -194,8 +193,19 @@ async function resetWarnings() {
 
     <!-- BACK BUTTON -->
     <NuxtLink to="/user/bookings" class="back-link">
-      <span class="back-arrow">←</span>
-       <span>Back</span>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m12 19-7-7 7-7" />
+        <path d="M5 12h14" />
+      </svg>
+      Back
     </NuxtLink>
 
     <!-- PAGE TITLE -->
@@ -446,10 +456,11 @@ async function resetWarnings() {
 <style scoped>
 .booking-details-page {
   width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 24px 18px 120px;
+  max-width: 840px !important;
+  margin: 0 auto !important;
+  padding: 24px 24px 40px !important;
   color: #202923;
+  box-sizing: border-box;
 }
 
 /* BACK BUTTON */
@@ -457,18 +468,16 @@ async function resetWarnings() {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  margin-bottom: 12px;
-  color: #59675f;
+  margin-bottom: 24px;
+  color: #17613d;
   text-decoration: none;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
 }
 
-.back-arrow {
-  display: inline-block;
-  font-size: 27px;
-  line-height: 1;
-  font-weight: 400;
+.back-link svg {
+  width: 19px;
+  height: 19px;
 }
 
 .back-link:hover {
@@ -477,11 +486,11 @@ async function resetWarnings() {
 
 /* PAGE TITLE */
 .page-title {
-  margin: 0 0 16px;
-  font-size: 34px;
+  margin: 0 0 24px;
+  font-size: 32px;
   line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: -1px;
+  font-weight: 750;
+  letter-spacing: -0.3px;
   color: #17231c;
 }
 
@@ -490,11 +499,11 @@ async function resetWarnings() {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 62px;
-  padding: 15px 20px;
+  min-height: 50px;
+  padding: 12px 16px;
   margin-bottom: 18px;
-  border-radius: 18px;
-  font-size: 17px;
+  border-radius: 12px;
+  font-size: 15px;
 }
 
 .status-dot {
@@ -532,11 +541,11 @@ async function resetWarnings() {
 
 /* RIDE CARD */
 .ride-card {
-  padding: 22px;
+  padding: 24px;
   margin-bottom: 18px;
   background: #ffffff;
   border: 1px solid #e0e6e1;
-  border-radius: 22px;
+  border-radius: 18px;
   box-shadow: 0 3px 9px rgba(24, 49, 34, 0.04);
 }
 
@@ -592,13 +601,13 @@ async function resetWarnings() {
 
 .route-label {
   color: #829087;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
 }
 
 .route-details strong {
   color: #26342c;
-  font-size: 19px;
+  font-size: 16px;
   line-height: 1.3;
   font-weight: 750;
 }
@@ -628,13 +637,13 @@ async function resetWarnings() {
 
 .info-label {
   color: #7a8980;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .info-item strong {
   color: #202923;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 750;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -648,7 +657,7 @@ async function resetWarnings() {
 }
 
 .driver-information strong {
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .driver-information > span:last-child {
@@ -672,11 +681,11 @@ async function resetWarnings() {
 
 /* CANCELLATION CARD */
 .cancellation-card {
-  padding: 20px;
-  margin-bottom: 20px;
+  padding: 24px;
+  margin-bottom: 18px;
   background: #ffffff;
   border: 1px solid #e0e6e1;
-  border-radius: 22px;
+  border-radius: 18px;
   box-shadow: 0 3px 9px rgba(24, 49, 34, 0.04);
 }
 
@@ -690,7 +699,7 @@ async function resetWarnings() {
 .cancellation-heading h2 {
   margin: 0;
   color: #253129;
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 750;
 }
 
@@ -701,28 +710,29 @@ async function resetWarnings() {
 }
 
 .cancellation-description {
-  margin: 19px 0;
+  margin: 14px 0;
   color: #535e57;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
 /* CANCEL BUTTON */
 .cancel-button {
   width: 100%;
-  min-height: 64px;
+  min-height: 46px;
   padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: #ffffff;
   border: 2px solid #e8b9b9;
-  border-radius: 14px;
+  border-radius: 999px;
   color: #ae302c;
-  font-size: 19px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 650;
   cursor: pointer;
   transition: background 0.2s ease;
+  border-width: 1px;
 }
 
 .cancel-button:hover:not(:disabled) {
@@ -817,48 +827,23 @@ async function resetWarnings() {
 }
 
 /* MOBILE */
-@media (max-width: 480px) {
+@media (width < 768px) {
   .booking-details-page {
-    padding: 20px 16px 120px;
+    padding: 20px 16px 120px !important;
   }
 
   .page-title {
-    font-size: 34px;
+    font-size: 28px;
   }
 
-  .ride-card {
-    padding: 20px;
-    border-radius: 20px;
-  }
-
-  .route-details strong {
-    font-size: 18px;
+  .ride-card,
+  .cancellation-card {
+    padding: 16px;
+    border-radius: 16px;
   }
 
   .ride-information {
     gap: 16px 12px;
-  }
-
-  .info-item strong {
-    font-size: 16px;
-  }
-
-  .cancellation-card {
-    padding: 18px;
-    border-radius: 20px;
-  }
-
-  .cancellation-heading h2 {
-    font-size: 20px;
-  }
-
-  .cancellation-description {
-    font-size: 15px;
-  }
-
-  .cancel-button {
-    min-height: 60px;
-    font-size: 18px;
   }
 }
 </style>
