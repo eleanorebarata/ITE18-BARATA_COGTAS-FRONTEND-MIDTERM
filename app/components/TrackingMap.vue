@@ -16,13 +16,27 @@ let mineMarker: any
 let fitKey = ''
 let gone = false
 
+// The tip of the pin sits on the location.
+function pinFor(color: string) {
+  return L.divIcon({
+    className: 'tracking-pin',
+    html:
+      '<svg width="30" height="40" viewBox="0 0 24 32" aria-hidden="true">' +
+      `<path d="M12 1C5.9 1 1 5.9 1 12c0 8 11 19 11 19s11-11 11-19C23 5.9 18.1 1 12 1Z" fill="${color}" stroke="#fff" stroke-width="2" />` +
+      '<circle cx="12" cy="12" r="4" fill="#fff" /></svg>',
+    iconSize: [30, 40],
+    iconAnchor: [15, 40],
+    tooltipAnchor: [0, -20]
+  })
+}
+
 function sync() {
   if (!map) return
 
   if (props.driver) {
     const at = [props.driver.lat, props.driver.lng]
     if (!otherMarker) {
-      otherMarker = L.circleMarker(at, { radius: 11, weight: 3, color: '#8a1c1c', fillColor: '#8a1c1c', fillOpacity: 0.8 })
+      otherMarker = L.marker(at, { icon: pinFor('#8a1c1c'), title: props.label, alt: props.label })
         .addTo(map)
         .bindTooltip(props.label)
     } else {
@@ -36,7 +50,7 @@ function sync() {
   if (props.mine) {
     const at = [props.mine.lat, props.mine.lng]
     if (!mineMarker) {
-      mineMarker = L.circleMarker(at, { radius: 9, weight: 3, color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: 0.9 })
+      mineMarker = L.marker(at, { icon: pinFor('#1d4ed8'), title: 'You', alt: 'You' })
         .addTo(map)
         .bindTooltip('You')
     } else {
@@ -54,7 +68,7 @@ function sync() {
     if (props.driver) points.push([props.driver.lat, props.driver.lng])
     if (props.mine) points.push([props.mine.lat, props.mine.lng])
     if (points.length === 1) map.setView(points[0], 16)
-    else map.fitBounds(points, { padding: [40, 40] })
+    else map.fitBounds(points, { paddingTopLeft: [40, 60], paddingBottomRight: [40, 40] })
     fitKey = key
   }
 }
@@ -84,7 +98,7 @@ onMounted(async () => {
     attribution: '&copy; OpenStreetMap contributors'
   }).addTo(map)
 
-  L.circleMarker([props.pickup.lat, props.pickup.lng], { radius: 11, weight: 3, color: '#1b6b3a', fillColor: '#1b6b3a', fillOpacity: 0.8 })
+  L.marker([props.pickup.lat, props.pickup.lng], { icon: pinFor('#1b6b3a'), title: 'Pickup point', alt: 'Pickup point' })
     .addTo(map)
     .bindTooltip('Pickup point')
 
@@ -113,3 +127,10 @@ onBeforeUnmount(() => {
     </p>
   </div>
 </template>
+<style scoped>
+/* Removes Leaflet's default white box around the pin */
+:deep(.tracking-pin) {
+  background: none;
+  border: none;
+}
+</style>

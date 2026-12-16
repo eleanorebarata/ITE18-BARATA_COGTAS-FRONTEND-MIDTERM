@@ -33,21 +33,42 @@ const markers = new Map<string, any>()
 
 
 /* =========================================
-   MARKER COLORS
+   MARKER COLORS: gold pickup, red destination, green others
 ========================================= */
 
 function colorFor(id: string) {
   if (id === props.pickupId) {
-    return '#1d6b3b'
+    return '#d98e04'
   }
 
   if (id === props.destinationId) {
     return '#9b1c1c'
   }
 
-  return props.compact
-    ? '#17613d'
-    : '#4b5563'
+  return '#17613d'
+}
+
+
+/* =========================================
+   PIN ICON
+========================================= */
+
+function pinFor(id: string) {
+  const width = props.compact ? 22 : 30
+  const height = Math.round(width * 4 / 3)
+
+  return L.divIcon({
+    className: 'campus-pin',
+    html:
+      `<svg width="${width}" height="${height}" viewBox="0 0 24 32" aria-hidden="true">` +
+      `<path d="M12 1C5.9 1 1 5.9 1 12c0 8 11 19 11 19s11-11 11-19C23 5.9 18.1 1 12 1Z" fill="${colorFor(id)}" stroke="#fff" stroke-width="2" />` +
+      `<circle cx="12" cy="12" r="4" fill="#fff" />` +
+      `</svg>`,
+    iconSize: [width, height],
+    // the tip of the pin sits on the place
+    iconAnchor: [width / 2, height],
+    tooltipAnchor: [0, -height / 2]
+  })
 }
 
 
@@ -60,10 +81,7 @@ function redraw() {
 
   for (const p of props.places) {
 
-    markers.get(p.id)?.setStyle({
-      color: colorFor(p.id),
-      fillColor: colorFor(p.id)
-    })
+    markers.get(p.id)?.setIcon(pinFor(p.id))
 
   }
 
@@ -194,18 +212,12 @@ function syncMarkers() {
       continue
     }
 
-    const marker = L.circleMarker(
+    const marker = L.marker(
       [p.lat, p.lng],
       {
-        radius: props.compact ? 8 : 11,
-
-        weight: props.compact ? 2 : 3,
-
-        color: colorFor(p.id),
-
-        fillColor: colorFor(p.id),
-
-        fillOpacity: props.compact ? 0.95 : 0.8
+        icon: pinFor(p.id),
+        title: p.name,
+        alt: p.name
       }
     )
       .addTo(map)
@@ -420,6 +432,14 @@ onBeforeUnmount(() => {
   overflow: hidden;
 
   z-index: 0;
+}
+
+
+/* Removes Leaflet's default white box around the pin */
+
+.campus-map :deep(.campus-pin) {
+  background: none;
+  border: none;
 }
 
 
