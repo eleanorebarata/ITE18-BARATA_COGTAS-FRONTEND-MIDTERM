@@ -474,26 +474,12 @@ const when = (iso: string) =>
       </section>
 
       <!-- DRIVER LOCATION SHARING -->
-      <DriverLocationShare
+            <DriverLocationShare
+        v-if="tab === 'schedule'"
         :has-active-ride="schedule.length > 0"
       />
 
-      <!-- DEVELOPMENT TOOLS -->
-      <section
-        v-if="config.public.useMock && config.public.showDevTools"
-        class="testing-tools"
-      >
-        <strong>Testing tools (mock only)</strong>
-
-        <div style="margin-top: 8px">
-          <button
-            :disabled="profile.plateVerified"
-            @click="verify"
-          >
-            Pretend the admin verified my plate
-          </button>
-        </div>
-      </section>
+    
 
       <!-- DECLINE DIALOG -->
       <ReasonDialog
