@@ -246,7 +246,10 @@ async function resetWarnings() {
         <div class="route-section">
 
           <div class="route-stop">
-            <span class="route-marker pickup-marker"></span>
+            <svg class="route-marker pickup-marker" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8Z" />
+              <circle cx="12" cy="10" r="3" fill="white" />
+            </svg>
 
             <div class="route-details">
               <span class="route-label">Pickup</span>
@@ -257,7 +260,10 @@ async function resetWarnings() {
           <div class="route-connector"></div>
 
           <div class="route-stop">
-            <span class="route-marker dropoff-marker"></span>
+            <svg class="route-marker dropoff-marker" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8Z" />
+              <circle cx="12" cy="10" r="3" fill="white" />
+            </svg>
 
             <div class="route-details">
               <span class="route-label">Drop-off</span>
@@ -566,31 +572,19 @@ async function resetWarnings() {
 .route-marker {
   position: relative;
   z-index: 1;
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
   margin-top: 3px;
-}
-
-.pickup-marker {
-  background: #19734b;
-  border: 3px solid #d9eee2;
-  border-radius: 50%;
-}
-
-.dropoff-marker {
-  background: #b42648;
-  border: 3px solid #f7dce3;
-  border-radius: 6px;
+  color: #17613d;
 }
 
 .route-connector {
   position: absolute;
-  top: 20px;
-  left: 9px;
-  height: 37px;
-  width: 2px;
-  background: #d1dcd5;
+  top: 33px;
+  left: 12px;
+  height: 28px;
+  border-left: 2px dashed #8ab39b;
 }
 
 .route-details {

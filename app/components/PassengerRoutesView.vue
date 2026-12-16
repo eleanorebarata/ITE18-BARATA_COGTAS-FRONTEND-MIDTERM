@@ -215,7 +215,10 @@ async function calculateFare() {
           <div class="route-field">
 
             <div class="route-marker">
-              <span class="route-dot"></span>
+              <svg class="route-pin" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8Z" />
+                <circle cx="12" cy="10" r="3" fill="white" />
+              </svg>
             </div>
 
             <div class="field-content">
@@ -259,7 +262,10 @@ async function calculateFare() {
           <div class="route-field">
 
             <div class="route-marker">
-              <span class="route-dot"></span>
+              <svg class="route-pin" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8Z" />
+                <circle cx="12" cy="10" r="3" fill="white" />
+              </svg>
             </div>
 
             <div class="field-content">
@@ -641,36 +647,24 @@ async function calculateFare() {
 
   justify-content: center;
 
-  padding-top: 39px;
+  padding-top: 36px;
 }
 
-.route-dot {
-  position: relative;
-
-  display: block;
-
-  width: 13px;
-  height: 13px;
-
-  background: var(--routes-green);
-
-  border-radius: 50%;
-
+.route-pin {
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
-
-  z-index: 1;
+  color: var(--routes-green);
 }
 
 .route-field:first-child .route-marker::after {
   position: absolute;
 
-  top: 45px;
-  bottom: -62px;
+  top: 65px;
+  bottom: -50px;
   left: 50%;
 
-  width: 2px;
-
-  background: var(--routes-green);
+  border-left: 2px dashed #8ab39b;
 
   transform: translateX(-50%);
 
@@ -1230,18 +1224,18 @@ async function calculateFare() {
     gap: 10px;
   }
 
-  .route-dot {
-    width: 12px;
-    height: 12px;
+  .route-pin {
+    width: 24px;
+    height: 24px;
   }
 
   .route-marker {
-    padding-top: 37px;
+    padding-top: 36px;
   }
 
   .route-field:first-child .route-marker::after {
-    top: 43px;
-    bottom: -57px;
+    top: 63px;
+    bottom: -46px;
   }
 
   .field-content label {
