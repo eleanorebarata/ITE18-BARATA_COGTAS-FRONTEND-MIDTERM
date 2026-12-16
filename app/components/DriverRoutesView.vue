@@ -56,7 +56,7 @@ onBeforeUnmount(() => { requestId++ })
   <main class="driver-routes">
 
     <!-- BACK BUTTON -->
-      // <NuxtLink :to="backTo" class="routes-back">
+      <NuxtLink :to="backTo" class="routes-back">
   ← Back
 </NuxtLink> 
 
