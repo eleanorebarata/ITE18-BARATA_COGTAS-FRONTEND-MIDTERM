@@ -85,7 +85,7 @@ async function save() {
 
       <label for="g-qr" style="margin-top: 12px">GCash QR code (optional)</label>
       <p class="meta" style="margin: 0 0 6px">In the GCash app, open Receive Money, take a screenshot of your QR, and upload it here.</p>
-      <input id="g-qr" type="file" accept="image/*" @change="onFile" />
+            <input id="g-qr" class="qr-file" type="file" accept="image/*" @change="onFile" />
       <small v-if="errors.qr" style="color: #9b1c1c">{{ errors.qr }}</small>
 
       <div v-if="qr" style="margin-top: 12px; text-align: center">
@@ -95,9 +95,33 @@ async function save() {
 
       <p v-if="error" role="alert" style="color: #8a1c1c">{{ error }}</p>
       <p v-if="message" role="status" style="color: #17613d">{{ message }}</p>
-      <button type="submit" class="btn-primary btn-block" :disabled="saving" style="margin-top: 12px">
+<button type="submit" class="btn-primary btn-block" :disabled="saving" style="margin-top: 20px">
         {{ saving ? 'Saving...' : 'Save' }}
       </button>
     </form>
   </main>
-</template>
+  </template>
+  <style scoped>
+.qr-file {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 10px;
+  border: 1px dashed #9ca3af;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 0.9rem;
+}
+.qr-file::file-selector-button {
+  margin-right: 10px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #166534;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+</style>
