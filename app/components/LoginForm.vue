@@ -2,7 +2,8 @@
 import { z } from 'zod'
 import type { Role } from '~/types/api'
 import { useAuthService } from '~/services/auth'
-
+//login pages
+//Email and password form, Zod validation, calls the auth service, redirects by role
 const props = defineProps<{ role: Role; title?: string }>()
 
 const auth = useAuthStore()

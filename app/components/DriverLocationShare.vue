@@ -3,6 +3,8 @@ const props = defineProps<{ hasActiveRide: boolean }>()
 const { sharing, error, lastSent, start, stop } = useDriverSharing()
 
 const sentAt = computed(() => (lastSent.value ? new Date(lastSent.value).toLocaleTimeString('en-PH') : ''))
+//driver requests
+//Share-my-location toggle for the driver (uses useDriverSharing)
 
 // If the ride ends or is cancelled, stop sharing automatically.
 watch(() => props.hasActiveRide, (active) => {

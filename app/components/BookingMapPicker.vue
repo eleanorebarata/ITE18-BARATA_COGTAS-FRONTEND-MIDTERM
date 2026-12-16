@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import 'leaflet/dist/leaflet.css'
 import type { Place } from '~/types/api'
+//book, home, admin transport
+//Leaflet map to choose or pin a pickup point
 
 const props = withDefaults(
   defineProps<{

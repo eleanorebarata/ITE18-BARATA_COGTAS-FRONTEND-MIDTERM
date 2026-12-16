@@ -3,6 +3,8 @@ const auth = useAuthStore()
 const route = useRoute()
 const drawer = ref<HTMLDialogElement>()
 
+//admin layout, Admin sidebar, phone drawer menu
+
 const links = [
   { to: '/admin', label: 'Dashboard', icon: 'grid', exact: true },
   { to: '/admin/users', label: 'Users and drivers', icon: 'users' },

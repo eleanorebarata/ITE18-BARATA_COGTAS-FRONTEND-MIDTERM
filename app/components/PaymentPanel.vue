@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Booking, GcashAccount } from '~/types/api'
 import { usePaymentService } from '~/services/payments'
-
+//passenger ride details
+//Shows driver GCash name, number and QR; submits the reference number
 const props = defineProps<{ booking: Booking }>()
 const emit = defineEmits<{ paid: [] }>()
 

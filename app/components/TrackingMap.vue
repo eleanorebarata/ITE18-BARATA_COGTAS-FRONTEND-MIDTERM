@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import 'leaflet/dist/leaflet.css'
 import type { LatLng } from '~/types/api'
+//both trackers
+//Leaflet map: pickup pin, driver marker, blue "You" marker
 
 const props = withDefaults(
   defineProps<{ pickup: LatLng; driver: LatLng | null; mine?: LatLng | null; label?: string }>(),

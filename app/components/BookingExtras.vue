@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Booking, Review } from '~/types/api'
 import { useReviewService } from '~/services/reviews'
-
+//passenger ride details
+//Review area after a completed ride, report button
 const props = defineProps<{
   booking: Booking
 }>()

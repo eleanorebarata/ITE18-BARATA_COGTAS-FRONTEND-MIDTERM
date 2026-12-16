@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { FareOption } from '~/types/api'
 import { useTransportService } from '~/services/transport'
-
+///routes
+//Fare calculator and pickup list per role
 const service = useTransportService()
 const auth = useAuthStore()
 const isDriver = computed(() => auth.role === 'driver')

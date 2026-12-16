@@ -1,6 +1,8 @@
 <script setup lang="ts">
 defineProps<{ tabs: { to: string; label: string }[] }>()
 const route = useRoute()
+//auth pages
+//Passenger/Driver tabs, logo block
 </script>
 
 <template>

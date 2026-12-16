@@ -10,6 +10,8 @@ const styles: Record<BookingStatus, { bg: string; fg: string }> = {
   Completed: { bg: '#eef2f7', fg: '#1f2937' },
   Cancelled: { bg: '#f8e6e6', fg: '#8a1c1c' }
 }
+//booking lists
+//Coloured Pending, Accepted, Completed, Cancelled, Declined label
 </script>
 
 <template>

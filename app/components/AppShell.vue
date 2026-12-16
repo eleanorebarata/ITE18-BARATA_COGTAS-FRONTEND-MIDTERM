@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useProfileService } from '~/services/profile'
-
+//Header, bottom tab bar (phone), side navigation (desktop), logout
+//passenger and driver layouts
 type Tab = {
   to: string
   label: string

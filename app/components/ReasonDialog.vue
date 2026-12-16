@@ -8,6 +8,8 @@ const props = defineProps<{
   error: string
   tone?: 'danger' | 'primary'
 }>()
+//driver decline, admin actions
+//Asks for a reason before declining, deactivating, resolving
 const emit = defineEmits<{ confirm: [payload: { reasonCode: string; note: string }] }>()
 
 const dlg = ref<HTMLDialogElement>()

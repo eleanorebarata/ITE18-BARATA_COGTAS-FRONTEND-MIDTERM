@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Booking } from '~/types/api'
 import { useTrackingService } from '~/services/tracking'
-
+//passenger ride details
+//Passenger shares their position with the driver
 const props = defineProps<{ booking: Booking }>()
 
 const config = useRuntimeConfig()

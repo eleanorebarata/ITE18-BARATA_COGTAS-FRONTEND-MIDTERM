@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Booking } from '~/types/api'
 import { usePaymentService } from '~/services/payments'
-
+//driver Schedule tab
+//Driver confirms "received" or "not received"
 const props = defineProps<{ booking: Booking }>()
 const emit = defineEmits<{ done: [] }>()
 

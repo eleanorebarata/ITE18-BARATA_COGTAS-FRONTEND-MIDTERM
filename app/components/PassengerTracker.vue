@@ -2,7 +2,8 @@
 import type { Booking } from '~/types/api'
 import type { PassengerTrackingInfo } from '~/services/tracking'
 import { useTrackingService } from '~/services/tracking'
-
+//driver Schedule tab
+//Driver's ride map and the passenger's shared position
 const props = defineProps<{ booking: Booking }>()
 
 const service = useTrackingService()

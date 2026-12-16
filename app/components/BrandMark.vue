@@ -1,6 +1,7 @@
 <script setup lang="ts">
 defineProps<{ size?: number }>()
 
+
 // Set as a variable so the build doesn't require the file to exist.
 const logo = '/csu-logo.png'
 

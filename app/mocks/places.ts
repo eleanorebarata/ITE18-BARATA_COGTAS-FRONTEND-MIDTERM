@@ -71,7 +71,6 @@ const seedRules: FareRule[] = [
 ]
 
 // Load locations while excluding previously saved
-// Ampayon Terminal entries.
 export const allPlaces = () =>
   read<Place[]>(PLACES_KEY, seedPlaces)
     .filter(p => !isExcludedPlace(p))
@@ -80,7 +79,7 @@ export const allPlaces = () =>
 export const activePlaces = () =>
   allPlaces().filter(p => p.active !== false)
 
-// Prevent Ampayon Terminal from being saved again.
+
 export const savePlaces = (list: Place[]) =>
   write(
     PLACES_KEY,

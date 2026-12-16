@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Booking, TrackingInfo } from '~/types/api'
 import { useTrackingService } from '~/services/tracking'
-
+//passenger ride details
+//Polls the driver position every 3 seconds, shows distance and "stale" warning
 const props = defineProps<{ booking: Booking }>()
 
 const config = useRuntimeConfig()

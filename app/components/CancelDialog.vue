@@ -1,7 +1,8 @@
 <script setup lang="ts">
 const props = defineProps<{ strikeCount: number; busy: boolean; error: string }>()
 const emit = defineEmits<{ confirm: [payload: { reasonCode: string; note: string }] }>()
-
+//passenger ride details
+//Cancel reasons and the warning notice
 const dlg = ref<HTMLDialogElement>()
 const reasonCode = ref('')
 const note = ref('')

@@ -1,7 +1,8 @@
 
 <script setup lang="ts">
 import { useProfileService } from '~/services/profile'
-
+//both account pages
+//Name, photo upload (resized to 400px), plate status, warnings
 defineProps<{ roleLabel: string }>()
 
 const auth = useAuthStore()
