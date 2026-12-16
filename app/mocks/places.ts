@@ -9,6 +9,7 @@ const RULES_KEY = 'csu_mock_fare_rules'
 const seedPlaces: Place[] = [
   {
     id: 'p-gate',
+    photo: '/places/gate.jpg',
     name: 'CSU Main Gate',
     description: 'Main entrance of the campus.',
     address: 'CSU Main Campus, Ampayon, Butuan City',
@@ -18,6 +19,7 @@ const seedPlaces: Place[] = [
   },
   {
     id: 'p-ccis',
+    photo: '/places/ccis.jpg',
     name: 'CCIS Building',
     description: 'Covered waiting area near the computing college.',
     address: 'CCIS Complex, CSU Main Campus',
@@ -27,6 +29,7 @@ const seedPlaces: Place[] = [
   },
   {
     id: 'p-library',
+    photo: '/places/library.jpg',
     name: 'University Library',
     description: 'Pickup bay beside the library entrance.',
     address: 'University Library, CSU Main Campus',
@@ -35,10 +38,11 @@ const seedPlaces: Place[] = [
     active: true
   },
   {
-    id: 'p-canteen',
-    name: 'Campus Canteen',
-    description: 'Drop-off point near the campus canteen.',
-    address: 'Campus Canteen, CSU Main Campus',
+    id: 'p-hinang',
+    photo: '/places/hinang.jpg',
+    name: 'Hinang Building',
+    description: 'Engineering Building.',
+    address: 'Hinang Building, CSU Main Campus',
     lat: 8.9558,
     lng: 125.598,
     active: true
