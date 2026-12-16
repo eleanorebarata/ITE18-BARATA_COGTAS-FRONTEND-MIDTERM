@@ -32,7 +32,7 @@ const tabs = [
   <AppShell
     :tabs="tabs"
     home="/driver/requests"
-    login-to="/auth/driver-login"
+    login-to="/driver/login"
     driver
   >
     <slot />

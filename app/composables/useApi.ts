@@ -27,7 +27,7 @@ export function useApi(): ApiFn {
       const code = response._data?.code;
       if (response.status === 401 || code === "ACCOUNT_DEACTIVATED") {
         auth.logout();
-        navigateTo("/auth/user-login");
+        navigateTo("/login");
       }
     },
   });

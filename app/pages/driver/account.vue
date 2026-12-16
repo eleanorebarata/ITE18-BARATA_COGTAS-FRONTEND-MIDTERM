@@ -15,7 +15,7 @@ const { data: profile } = await useAsyncData(
 
 async function logout() {
   auth.logout()
-  await navigateTo('/auth/driver-login')
+  await navigateTo('/driver/login')
 }
 </script>
 

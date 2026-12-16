@@ -12,7 +12,7 @@ const until = computed(() =>
 
 function logout() {
   auth.logout()
-  navigateTo('/auth/user-login')
+  navigateTo('/login')
 }
 </script>
 

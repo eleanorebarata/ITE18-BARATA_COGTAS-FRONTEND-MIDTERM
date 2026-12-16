@@ -5,7 +5,7 @@ const auth = useAuthStore()
 
 async function logout() {
   auth.logout()
-  await navigateTo('/auth/user-login')
+  await navigateTo('/login')
 }
 </script>
 

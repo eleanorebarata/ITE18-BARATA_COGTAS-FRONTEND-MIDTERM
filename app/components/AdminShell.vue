@@ -29,7 +29,7 @@ function onBackdrop(e: MouseEvent) {
 async function logout() {
   drawer.value?.close()
   auth.logout()
-  await navigateTo('/auth/admin-login')
+  await navigateTo('/admin/login')
 }
 </script>
 
